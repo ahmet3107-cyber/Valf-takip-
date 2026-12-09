@@ -1,4 +1,3 @@
-```html
 <!DOCTYPE html>
 <html lang="tr" class="dark">
 <head>
@@ -143,13 +142,22 @@
           <input id="valve-search" type="text" placeholder="Tag No, Seri No veya Lokasyon ara..."
             class="w-full pl-10 pr-4 py-3 rounded-xl bg-slate-800 border border-slate-700 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-orange-500 focus:ring-1 focus:ring-orange-500" />
         </div>
-        <button id="btn-add-valve" type="button"
-          class="px-4 py-3 rounded-xl bg-orange-500 hover:bg-orange-600 active:scale-[0.98] text-white font-bold text-sm shadow-lg shadow-orange-500/20 flex items-center justify-center gap-2 transition shrink-0">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
-          </svg>
-          <span>Yeni Valf Ekle</span>
-        </button>
+        <div class="flex gap-2 shrink-0">
+          <button id="btn-import-modal" type="button"
+            class="px-3.5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-[0.98] text-orange-400 border border-orange-500/40 font-bold text-sm flex items-center justify-center gap-1.5 transition shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+            </svg>
+            <span>Toplu Aktar</span>
+          </button>
+          <button id="btn-add-valve" type="button"
+            class="flex-1 sm:flex-none px-4 py-3 rounded-xl bg-orange-500 hover:bg-orange-600 active:scale-[0.98] text-white font-bold text-sm shadow-lg shadow-orange-500/20 flex items-center justify-center gap-2 transition shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+            </svg>
+            <span>Yeni Valf Ekle</span>
+          </button>
+        </div>
       </div>
 
       <!-- Status Filter Pills -->
@@ -604,6 +612,58 @@
           <button type="submit" class="px-5 py-2.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-sm font-bold shadow-lg shadow-orange-500/20">Kaydı Ekle</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: BULK / EVT IMPORT ==================== -->
+  <div id="modal-import" class="no-print fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-slate-800 border border-slate-700 rounded-t-3xl sm:rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-700 pb-3">
+        <div>
+          <h3 class="text-base font-bold text-white">EVT / Toplu Valf Aktarımı</h3>
+          <p class="text-[11px] text-slate-400">Valfleri ve PreVenTest kayıtlarını tek tıkla veritabanına yükleyin</p>
+        </div>
+        <button type="button" class="close-modal text-slate-400 hover:text-white p-1.5" data-close="modal-import">✕</button>
+      </div>
+
+      <!-- Preset 4 Sanipak EVT Valves -->
+      <div class="bg-slate-900/70 border border-orange-500/30 rounded-xl p-4 space-y-3">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <h4 class="text-sm font-bold text-orange-400">Hazır EVT Paketi: Sanipak Manisa (4 Valf)</h4>
+            <p class="text-xs text-slate-300 mt-0.5">444SV006, 444SV007, 544SV006, 544SV007 valfleri ve 02.12.2026 tarihli PreVenTest saha raporları.</p>
+          </div>
+        </div>
+        <button id="btn-import-preset" type="button"
+          class="w-full py-2.5 px-4 rounded-xl bg-orange-500 hover:bg-orange-600 active:scale-[0.98] text-white font-bold text-sm shadow-lg shadow-orange-500/20 transition flex items-center justify-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+          </svg>
+          <span>4 Sanipak Valfini ve Testlerini Aktar</span>
+        </button>
+        <p class="text-[11px] text-slate-400">Aynı Tag No ve Seri No'ya sahip kayıtlar zaten varsa mükerrer (çift) eklenmez.</p>
+      </div>
+
+      <!-- JSON File / Paste Import for Future Batches -->
+      <div class="bg-slate-900/50 border border-slate-700 rounded-xl p-4 space-y-3">
+        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-300">Yeni JSON Veri Paketi Aktar</h4>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1.5">JSON dosyası seçin (.json)</label>
+          <input id="import-json-file" type="file" accept=".json,application/json"
+            class="w-full text-xs text-slate-300 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-700 file:text-white hover:file:bg-slate-600" />
+        </div>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">veya JSON verisini buraya yapıştırın</label>
+          <textarea id="import-json-text" rows="4" placeholder='[{"tagNo": "PSV-101", "serialNo": "...", ...}]'
+            class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs font-mono focus:border-orange-500 focus:outline-none"></textarea>
+        </div>
+        <button id="btn-import-json" type="button"
+          class="w-full py-2.5 px-4 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-bold text-xs transition">
+          JSON Verisini Sisteme Aktar
+        </button>
+      </div>
+
+      <div id="import-status" class="hidden rounded-xl p-3 text-xs font-semibold"></div>
     </div>
   </div>
 
@@ -1565,7 +1625,262 @@
       }
       window.print();
     });
+
+    // ==================== 11. EVT / BULK IMPORT LOGIC ====================
+    const PRESET_EVT_VALVES = [
+      {
+        tagNo: "444SV006",
+        serialNo: "92136169-10/1",
+        brandModel: "BOPPREUTHER / SI 4302 AB-00/112",
+        location: "Sanipak Manisa - YANKEE",
+        setPressure: 8.4,
+        seatDiameter: null,
+        connectionSize: "DN 150 X 250",
+        status: "Uygun",
+        lastTestDate: "2026-12-02",
+        notes: "Akışkan: STEAM | İş No: 2026-001 | Sonraki Test: 02.12.2027 | Standart: ASME sec. 8 | Load Cell: 226085",
+        test: {
+          environment: "Saha",
+          date: "2026-12-02",
+          technician: "Nadir Sencer Çetinkaya",
+          linePressure: 7.2,
+          appliedForce: 1188,
+          openingPressure: 8.4,
+          closingPressure: null,
+          deviationPct: 0,
+          seatOperation: "Sızdırmazlık Uygun",
+          result: "Geçti",
+          notes: "EVT PreVenTest | Test 1: 8.4 bar (1250 N), Test 2: 8.4 bar (1153 N), Test 3: 8.4 bar (1160 N) | İş No: 2026-001 | Sonraki Test: 02.12.2027"
+        }
+      },
+      {
+        tagNo: "444SV007",
+        serialNo: "92138809-10/1",
+        brandModel: "BOPPREUTHER / SI 4302 AB-00/112",
+        location: "Sanipak Manisa - YANKEE",
+        setPressure: 8.3,
+        seatDiameter: null,
+        connectionSize: "DN 150 X 250",
+        status: "Uygun",
+        lastTestDate: "2026-12-02",
+        notes: "Akışkan: STEAM | İş No: 2026-002 | Sonraki Test: 02.12.2027 | Standart: ASME sec. 8 | Load Cell: 226085",
+        test: {
+          environment: "Saha",
+          date: "2026-12-02",
+          technician: "Nadir Sencer Çetinkaya",
+          linePressure: 7.3,
+          appliedForce: 1041,
+          openingPressure: 8.3,
+          closingPressure: null,
+          deviationPct: 0,
+          seatOperation: "Sızdırmazlık Uygun",
+          result: "Geçti",
+          notes: "EVT PreVenTest | Test 1: 8.3 bar (1026 N), Test 2: 8.3 bar (1032 N), Test 3: 8.3 bar (1065 N) | İş No: 2026-002 | Sonraki Test: 02.12.2027"
+        }
+      },
+      {
+        tagNo: "544SV006",
+        serialNo: "A74193-10/1",
+        brandModel: "BOPPREUTHER / SI 4302 AB-00.36/112",
+        location: "Sanipak Manisa - KM 5",
+        setPressure: 8.4,
+        seatDiameter: null,
+        connectionSize: "DN 150 X 250",
+        status: "Uygun",
+        lastTestDate: "2026-12-02",
+        notes: "Akışkan: STEAM | İş No: 2026-004 | Sonraki Test: 02.12.2027 | Standart: ASME sec. 8 | Load Cell: 226085",
+        test: {
+          environment: "Saha",
+          date: "2026-12-02",
+          technician: "Nadir Sencer Çetinkaya",
+          linePressure: 4.0,
+          appliedForce: 4712,
+          openingPressure: 8.4,
+          closingPressure: null,
+          deviationPct: 0,
+          seatOperation: "Sızdırmazlık Uygun",
+          result: "Geçti",
+          notes: "EVT PreVenTest | Test 1: 8.4 bar (4701 N), Test 2: 8.4 bar (4689 N), Test 3: 8.4 bar (4746 N) | İş No: 2026-004 | Sonraki Test: 02.12.2027"
+        }
+      },
+      {
+        tagNo: "544SV007",
+        serialNo: "A74193-40/1",
+        brandModel: "BOPPREUTHER / SI 4302 AB-00.36/112",
+        location: "Sanipak Manisa - KM 5",
+        setPressure: 8.3,
+        seatDiameter: null,
+        connectionSize: "DN 150 X 250",
+        status: "Uygun",
+        lastTestDate: "2026-12-02",
+        notes: "Akışkan: STEAM | İş No: 2026-003 | Sonraki Test: 02.12.2027 | Standart: ASME sec. 8 | Load Cell: 226085",
+        test: {
+          environment: "Saha",
+          date: "2026-12-02",
+          technician: "Nadir Sencer Çetinkaya",
+          linePressure: 4.0,
+          appliedForce: 4593,
+          openingPressure: 8.3,
+          closingPressure: null,
+          deviationPct: 0,
+          seatOperation: "Sızdırmazlık Uygun",
+          result: "Geçti",
+          notes: "EVT PreVenTest | Test 1: 8.3 bar (4612 N), Test 2: 8.3 bar (4580 N), Test 3: 8.3 bar (4587 N) | İş No: 2026-003 | Sonraki Test: 02.12.2027"
+        }
+      }
+    ];
+
+    document.getElementById("btn-import-modal").addEventListener("click", () => {
+      document.getElementById("import-status").classList.add("hidden");
+      document.getElementById("modal-import").classList.remove("hidden");
+    });
+
+    document.getElementById("import-json-file").addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        document.getElementById("import-json-text").value = ev.target.result || "";
+      };
+      reader.readAsText(file, "utf-8");
+    });
+
+    async function importValveRecords(items) {
+      const statusBox = document.getElementById("import-status");
+      statusBox.className = "rounded-xl p-3 text-xs font-semibold bg-slate-900 border border-slate-700 text-slate-200";
+      statusBox.textContent = "Veriler Firebase veritabanına aktarılıyor...";
+      statusBox.classList.remove("hidden");
+
+      let addedValves = 0;
+      let skippedValves = 0;
+      let addedTests = 0;
+
+      for (const raw of items) {
+        const tagNo = String(raw.tagNo || "").trim();
+        const serialNo = String(raw.serialNo || "").trim();
+        if (!tagNo) continue;
+
+        const existing = valves.find(v =>
+          (v.tagNo || "").trim().toLowerCase() === tagNo.toLowerCase() &&
+          (v.serialNo || "").trim().toLowerCase() === serialNo.toLowerCase()
+        );
+
+        let valveId;
+        const setP = parseFloat(raw.setPressure) || 0;
+        const loc = raw.location || (raw.company ? `${raw.company}` : "");
+
+        if (existing) {
+          valveId = existing.id;
+          skippedValves++;
+        } else {
+          const brandModel = raw.brandModel || [raw.make, raw.type].filter(Boolean).join(" / ");
+          const connSize = raw.connectionSize || raw.size || "";
+          const noteParts = [];
+          if (raw.notes) noteParts.push(raw.notes);
+          else {
+            if (raw.company) noteParts.push(`Firma: ${raw.company}`);
+            if (raw.fluid) noteParts.push(`Akışkan: ${raw.fluid}`);
+            if (raw.jobNo) noteParts.push(`İş No: ${raw.jobNo}`);
+            if (raw.nextTestDate) noteParts.push(`Sonraki Test: ${raw.nextTestDate}`);
+            if (raw.standard) noteParts.push(`Standart: ${raw.standard}`);
+          }
+
+          const docRef = await addDoc(valvesCol, {
+            tagNo,
+            serialNo,
+            brandModel,
+            location: loc,
+            setPressure: setP,
+            seatDiameter: raw.seatDiameter ?? null,
+            connectionSize: connSize,
+            status: raw.status || "Uygun",
+            lastTestDate: raw.lastTestDate || raw.testDate || "",
+            notes: noteParts.join(" | "),
+            createdAt: serverTimestamp(),
+            updatedAt: serverTimestamp()
+          });
+          valveId = docRef.id;
+          addedValves++;
+        }
+
+        // Optional nested test object or flat test fields
+        const tData = raw.test || (raw.testDate && raw.foundPressure != null ? {
+          environment: "Saha",
+          date: raw.testDate,
+          technician: getTechnicianName() || "EVT Teknisyeni",
+          linePressure: raw.linePressure ?? null,
+          appliedForce: Array.isArray(raw.pullingForces) && raw.pullingForces.length
+            ? Math.round(raw.pullingForces.reduce((a, b) => a + b, 0) / raw.pullingForces.length)
+            : null,
+          openingPressure: parseFloat(raw.foundPressure),
+          closingPressure: null,
+          deviationPct: setP ? ((parseFloat(raw.foundPressure) - setP) / setP) * 100 : 0,
+          seatOperation: "Sızdırmazlık Uygun",
+          result: raw.status === "Bakım Gerekli" ? "Kaldı" : "Geçti",
+          notes: raw.jobNo ? `EVT Testi | İş No: ${raw.jobNo}` : "EVT Testi"
+        } : null);
+
+        if (tData && valveId) {
+          const dupTest = tests.find(t => t.valveId === valveId && t.date === tData.date);
+          if (!dupTest) {
+            await addDoc(testsCol, {
+              valveId,
+              valveTag: tagNo,
+              valveLocation: loc,
+              valveSetPressure: setP,
+              environment: tData.environment || "Saha",
+              date: tData.date || todayISO(),
+              technician: tData.technician || getTechnicianName() || "Teknisyen",
+              linePressure: tData.linePressure ?? null,
+              appliedForce: tData.appliedForce ?? null,
+              openingPressure: tData.openingPressure ?? setP,
+              closingPressure: tData.closingPressure ?? null,
+              deviationPct: tData.deviationPct ?? 0,
+              seatOperation: tData.seatOperation || "Sızdırmazlık Uygun",
+              result: tData.result || "Geçti",
+              notes: tData.notes || "",
+              createdAt: serverTimestamp()
+            });
+            addedTests++;
+          }
+        }
+      }
+
+      statusBox.className = "rounded-xl p-3 text-xs font-semibold bg-emerald-500/15 border border-emerald-500/40 text-emerald-300";
+      statusBox.textContent = `Tamamlandı: ${addedValves} yeni valf, ${addedTests} test kaydı eklendi.` + (skippedValves ? ` (${skippedValves} mevcut valf atlandı.)` : "");
+      showToast(`${addedValves} valf ve ${addedTests} test kaydı aktarıldı!`);
+    }
+
+    document.getElementById("btn-import-preset").addEventListener("click", async () => {
+      const btn = document.getElementById("btn-import-preset");
+      btn.disabled = true;
+      btn.classList.add("opacity-60");
+      try {
+        await importValveRecords(PRESET_EVT_VALVES);
+      } catch (err) {
+        console.error("Toplu aktarım hatası:", err);
+        showToast("Aktarım sırasında hata oluştu. Firestore kurallarını kontrol edin.", "error");
+      } finally {
+        btn.disabled = false;
+        btn.classList.remove("opacity-60");
+      }
+    });
+
+    document.getElementById("btn-import-json").addEventListener("click", async () => {
+      const txt = document.getElementById("import-json-text").value.trim();
+      if (!txt) {
+        showToast("Lütfen bir JSON dosyası seçin veya veriyi yapıştırın.", "error");
+        return;
+      }
+      try {
+        const parsed = JSON.parse(txt);
+        const list = Array.isArray(parsed) ? parsed : [parsed];
+        await importValveRecords(list);
+      } catch (err) {
+        console.error(err);
+        showToast("Geçersiz JSON formatı. Veriyi kontrol edin.", "error");
+      }
+    });
   </script>
 </body>
 </html>
-```
