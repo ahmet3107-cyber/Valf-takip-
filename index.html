@@ -1,0 +1,1571 @@
+```html
+<!DOCTYPE html>
+<html lang="tr" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ValfTakip - Emniyet Valfi Test ve Kalibrasyon Yönetimi</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- html2pdf.js CDN for PDF Download -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" defer></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            safety: {
+              400: '#fb923c',
+              500: '#f97316',
+              600: '#ea580c',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background-color: #0f172a; /* slate-900 */
+      color: #f1f5f9; /* slate-100 */
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: contain;
+    }
+
+    /* Custom scrollbar for industrial dark UI */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0f172a; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #475569; }
+
+    /* Print styling: hide app chrome, print only A4 report */
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #000000 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      #print-area {
+        display: block !important;
+        box-shadow: none !important;
+        border: none !important;
+        margin: 0 !important;
+        padding: 12mm !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        border-radius: 0 !important;
+      }
+      @page {
+        size: A4 portrait;
+        margin: 8mm;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-900 text-slate-100 pb-24 selection:bg-orange-500/30">
+
+  <!-- ==================== TOP HEADER ==================== -->
+  <header class="no-print sticky top-0 z-30 bg-slate-900/95 backdrop-blur-md border-b border-slate-800 px-4 py-3 shadow-lg">
+    <div class="max-w-5xl mx-auto flex items-center justify-between gap-2">
+      <!-- Brand -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-orange-500 to-orange-600 flex items-center justify-center shadow-md shadow-orange-500/20 shrink-0">
+          <!-- Valve / Gauge SVG -->
+          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2m6-2a10 10 0 11-20 0 10 10 0 0120 0z" />
+          </svg>
+        </div>
+        <div class="truncate">
+          <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white leading-tight truncate">ValfTakip</h1>
+          <p class="text-[11px] text-slate-400 leading-tight truncate">Emniyet Valfi Test &amp; Kalibrasyon</p>
+        </div>
+      </div>
+
+      <!-- Status & Technician Badges -->
+      <div class="flex items-center gap-2 shrink-0">
+        <!-- Online/Offline Badge -->
+        <div id="network-badge" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+          <span id="network-dot" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span id="network-text" class="hidden sm:inline">Çevrimiçi</span>
+        </div>
+
+        <!-- Technician Name Button -->
+        <button id="btn-tech-modal" type="button" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition active:scale-95">
+          <svg class="w-3.5 h-3.5 text-orange-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+          </svg>
+          <span id="header-tech-name" class="max-w-[90px] sm:max-w-[140px] truncate">Teknisyen</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT CONTAINER ==================== -->
+  <main class="max-w-5xl mx-auto px-4 pt-4">
+
+    <!-- ==================== TAB 1: ENVANTER ==================== -->
+    <section id="tab-envanter" class="tab-panel space-y-4">
+      <!-- KPI Summary Cards -->
+      <div class="grid grid-cols-3 gap-2.5 sm:gap-4">
+        <div class="bg-slate-800 border border-slate-700/80 rounded-2xl p-3 sm:p-4 shadow-sm">
+          <p class="text-[11px] sm:text-xs font-medium text-slate-400">Toplam Valf</p>
+          <p id="kpi-total" class="text-2xl sm:text-3xl font-extrabold text-white mt-1">0</p>
+        </div>
+        <div class="bg-slate-800 border border-emerald-500/25 rounded-2xl p-3 sm:p-4 shadow-sm">
+          <p class="text-[11px] sm:text-xs font-medium text-emerald-400">Uygun</p>
+          <p id="kpi-ok" class="text-2xl sm:text-3xl font-extrabold text-emerald-400 mt-1">0</p>
+        </div>
+        <div class="bg-slate-800 border border-red-500/25 rounded-2xl p-3 sm:p-4 shadow-sm">
+          <p class="text-[11px] sm:text-xs font-medium text-red-400">Bakım / Revizyon</p>
+          <p id="kpi-alert" class="text-2xl sm:text-3xl font-extrabold text-red-400 mt-1">0</p>
+        </div>
+      </div>
+
+      <!-- Search + Add Button -->
+      <div class="flex flex-col sm:flex-row gap-2.5">
+        <div class="relative flex-1">
+          <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
+          </svg>
+          <input id="valve-search" type="text" placeholder="Tag No, Seri No veya Lokasyon ara..."
+            class="w-full pl-10 pr-4 py-3 rounded-xl bg-slate-800 border border-slate-700 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-orange-500 focus:ring-1 focus:ring-orange-500" />
+        </div>
+        <button id="btn-add-valve" type="button"
+          class="px-4 py-3 rounded-xl bg-orange-500 hover:bg-orange-600 active:scale-[0.98] text-white font-bold text-sm shadow-lg shadow-orange-500/20 flex items-center justify-center gap-2 transition shrink-0">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+          </svg>
+          <span>Yeni Valf Ekle</span>
+        </button>
+      </div>
+
+      <!-- Status Filter Pills -->
+      <div class="flex items-center gap-2 overflow-x-auto pb-1">
+        <button type="button" data-filter="ALL" class="valve-filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-orange-500 text-white shrink-0 transition">Tümü</button>
+        <button type="button" data-filter="Uygun" class="valve-filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700 shrink-0 transition">Uygun</button>
+        <button type="button" data-filter="Bakım Gerekli" class="valve-filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700 shrink-0 transition">Bakım Gerekli</button>
+        <button type="button" data-filter="Revizyonda" class="valve-filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700 shrink-0 transition">Revizyonda</button>
+      </div>
+
+      <!-- Valve List -->
+      <div id="valve-list" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <!-- Populated dynamically from Firestore -->
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: TEST / BAKIM ==================== -->
+    <section id="tab-testler" class="tab-panel hidden space-y-4">
+      <!-- Top Controls -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-center gap-2 overflow-x-auto pb-1">
+          <button type="button" data-test-filter="ALL" class="test-filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-orange-500 text-white shrink-0 transition">Tüm Kayıtlar</button>
+          <button type="button" data-test-filter="Saha" class="test-filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700 shrink-0 transition">Saha (PreVenTest)</button>
+          <button type="button" data-test-filter="Atölye" class="test-filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700 shrink-0 transition">Atölye (Stand/Lapping)</button>
+        </div>
+        <button id="btn-add-test" type="button"
+          class="px-4 py-3 rounded-xl bg-orange-500 hover:bg-orange-600 active:scale-[0.98] text-white font-bold text-sm shadow-lg shadow-orange-500/20 flex items-center justify-center gap-2 transition shrink-0">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+          </svg>
+          <span>Yeni Test / Bakım Kaydı</span>
+        </button>
+      </div>
+
+      <!-- Test Logs Feed -->
+      <div id="test-list" class="space-y-3">
+        <!-- Populated dynamically from Firestore -->
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: HESAPLA ==================== -->
+    <section id="tab-hesapla" class="tab-panel hidden space-y-5">
+      <!-- Tool 1: Efektif Sit Alanı & PreVenTest Set Basıncı -->
+      <div class="bg-slate-800 border border-slate-700 rounded-2xl p-4 sm:p-5 shadow-md space-y-4">
+        <div class="flex items-center gap-2.5 border-b border-slate-700 pb-3">
+          <div class="w-8 h-8 rounded-lg bg-orange-500/15 text-orange-400 flex items-center justify-center font-bold text-sm">1</div>
+          <div>
+            <h2 class="text-sm sm:text-base font-bold text-white">Efektif Sit Alanı ve PreVenTest Set Basıncı</h2>
+            <p class="text-xs text-slate-400">P_set = P_hat + (F_newton / A_mm²) × 10</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Efektif Sit Çapı d (mm)</label>
+            <input id="calc-d" type="number" step="any" placeholder="Örn: 45"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm focus:border-orange-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Hat Basıncı P_hat (bar)</label>
+            <input id="calc-phat" type="number" step="any" placeholder="Örn: 12.5"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm focus:border-orange-500 focus:outline-none" />
+          </div>
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="text-xs font-semibold text-slate-300">Kuvvet F</label>
+              <div class="inline-flex rounded-lg bg-slate-900 p-0.5 border border-slate-700 text-[11px]">
+                <button type="button" id="unit-n" class="px-2 py-0.5 rounded-md bg-orange-500 text-white font-bold">N</button>
+                <button type="button" id="unit-kgf" class="px-2 py-0.5 rounded-md text-slate-400 font-semibold">kgf</button>
+              </div>
+            </div>
+            <input id="calc-f" type="number" step="any" placeholder="Örn: 1500"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm focus:border-orange-500 focus:outline-none" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+          <div class="bg-slate-900/80 border border-slate-700/80 rounded-xl p-3">
+            <p class="text-[11px] text-slate-400">Sit Alanı A (mm²)</p>
+            <p id="res-area-mm2" class="text-lg font-bold text-white mt-0.5">—</p>
+          </div>
+          <div class="bg-slate-900/80 border border-slate-700/80 rounded-xl p-3">
+            <p class="text-[11px] text-slate-400">Sit Alanı A (cm²)</p>
+            <p id="res-area-cm2" class="text-lg font-bold text-white mt-0.5">—</p>
+          </div>
+          <div class="bg-orange-500/10 border border-orange-500/30 rounded-xl p-3">
+            <p class="text-[11px] text-orange-300 font-semibold">Hesaplanan Set Basıncı (P_set)</p>
+            <p id="res-pset" class="text-xl font-extrabold text-orange-400 mt-0.5">— bar</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tool 2: Set Basıncı Tolerans Kontrolü (±%3 ASME/API) -->
+      <div class="bg-slate-800 border border-slate-700 rounded-2xl p-4 sm:p-5 shadow-md space-y-4">
+        <div class="flex items-center gap-2.5 border-b border-slate-700 pb-3">
+          <div class="w-8 h-8 rounded-lg bg-orange-500/15 text-orange-400 flex items-center justify-center font-bold text-sm">2</div>
+          <div>
+            <h2 class="text-sm sm:text-base font-bold text-white">Set Basıncı Tolerans Kontrolü (±%3 ASME/API)</h2>
+            <p class="text-xs text-slate-400">Etiket basıncına göre sapma ve uygunluk analizi</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Etiket Set Basıncı (bar)</label>
+            <input id="tol-set" type="number" step="any" placeholder="Örn: 16.0"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm focus:border-orange-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Ölçülen Açma Basıncı (bar)</label>
+            <input id="tol-meas" type="number" step="any" placeholder="Örn: 16.3"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm focus:border-orange-500 focus:outline-none" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2.5">
+          <div class="bg-slate-900/80 border border-slate-700/80 rounded-xl p-3">
+            <p class="text-[11px] text-slate-400">Alt Limit (-%3)</p>
+            <p id="tol-min" class="text-base font-bold text-slate-200 mt-0.5">—</p>
+          </div>
+          <div class="bg-slate-900/80 border border-slate-700/80 rounded-xl p-3">
+            <p class="text-[11px] text-slate-400">Üst Limit (+%3)</p>
+            <p id="tol-max" class="text-base font-bold text-slate-200 mt-0.5">—</p>
+          </div>
+          <div class="bg-slate-900/80 border border-slate-700/80 rounded-xl p-3">
+            <p class="text-[11px] text-slate-400">Sapma</p>
+            <p id="tol-diff" class="text-base font-bold text-white mt-0.5">—</p>
+          </div>
+        </div>
+
+        <div id="tol-banner" class="hidden rounded-xl p-3.5 text-center font-extrabold text-sm tracking-wide"></div>
+      </div>
+
+      <!-- Tool 3: Hızlı Basınç Birim Dönüştürücü -->
+      <div class="bg-slate-800 border border-slate-700 rounded-2xl p-4 sm:p-5 shadow-md space-y-4">
+        <div class="flex items-center gap-2.5 border-b border-slate-700 pb-3">
+          <div class="w-8 h-8 rounded-lg bg-orange-500/15 text-orange-400 flex items-center justify-center font-bold text-sm">3</div>
+          <div>
+            <h2 class="text-sm sm:text-base font-bold text-white">Hızlı Basınç Birim Dönüştürücü</h2>
+            <p class="text-xs text-slate-400">Herhangi bir alana değer girin, diğerleri anında hesaplansın</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">bar</label>
+            <input id="conv-bar" type="number" step="any" placeholder="0"
+              class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm focus:border-orange-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">psi</label>
+            <input id="conv-psi" type="number" step="any" placeholder="0"
+              class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm focus:border-orange-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">MPa</label>
+            <input id="conv-mpa" type="number" step="any" placeholder="0"
+              class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm focus:border-orange-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">kg/cm²</label>
+            <input id="conv-kgcm2" type="number" step="any" placeholder="0"
+              class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm focus:border-orange-500 focus:outline-none" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: RAPOR ==================== -->
+    <section id="tab-rapor" class="tab-panel hidden space-y-4">
+      <!-- Report Controls -->
+      <div class="no-print bg-slate-800 border border-slate-700 rounded-2xl p-4 space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Rapor Türü</label>
+            <select id="report-mode" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm focus:border-orange-500 focus:outline-none">
+              <option value="test">Tekil Test / Kalibrasyon Raporu</option>
+              <option value="valve">Valf Geçmişi Özet Raporu</option>
+            </select>
+          </div>
+          <div>
+            <label id="report-select-label" class="block text-xs font-semibold text-slate-300 mb-1">Test Kaydı Seçin</label>
+            <select id="report-target" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm focus:border-orange-500 focus:outline-none">
+              <option value="">Seçiniz...</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-2.5 pt-1">
+          <button id="btn-download-pdf" type="button"
+            class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-bold text-sm flex items-center justify-center gap-2 transition active:scale-95">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            <span>PDF İndir</span>
+          </button>
+          <button id="btn-print-report" type="button"
+            class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-bold text-sm flex items-center justify-center gap-2 transition active:scale-95">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+            </svg>
+            <span>Yazdır / PDF Kaydet</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- A4 Report Preview -->
+      <div id="print-area" class="bg-white text-slate-900 rounded-2xl shadow-xl p-5 sm:p-8 max-w-[210mm] mx-auto border border-slate-200">
+        <div id="report-content" class="text-center py-12 text-slate-500 text-sm">
+          Rapor önizlemesi için yukarıdan bir test kaydı veya valf seçin.
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== FIXED BOTTOM NAVIGATION ==================== -->
+  <nav class="no-print fixed bottom-0 left-0 right-0 z-30 bg-slate-900/95 backdrop-blur-md border-t border-slate-800 px-2 py-1.5 shadow-2xl">
+    <div class="max-w-xl mx-auto grid grid-cols-4 gap-1">
+      <button type="button" data-tab="envanter" class="nav-btn flex flex-col items-center justify-center py-2 rounded-xl text-orange-400 bg-orange-500/10 transition">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+        </svg>
+        <span class="text-[11px] font-bold">Envanter</span>
+      </button>
+      <button type="button" data-tab="testler" class="nav-btn flex flex-col items-center justify-center py-2 rounded-xl text-slate-400 hover:text-slate-200 transition">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+        </svg>
+        <span class="text-[11px] font-semibold">Test/Bakım</span>
+      </button>
+      <button type="button" data-tab="hesapla" class="nav-btn flex flex-col items-center justify-center py-2 rounded-xl text-slate-400 hover:text-slate-200 transition">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+        </svg>
+        <span class="text-[11px] font-semibold">Hesapla</span>
+      </button>
+      <button type="button" data-tab="rapor" class="nav-btn flex flex-col items-center justify-center py-2 rounded-xl text-slate-400 hover:text-slate-200 transition">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+        </svg>
+        <span class="text-[11px] font-semibold">Rapor</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ==================== MODAL: TECHNICIAN NAME ==================== -->
+  <div id="modal-tech" class="no-print fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-800 border border-slate-700 rounded-2xl w-full max-w-sm p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-white">Teknisyen Profili</h3>
+        <button type="button" class="close-modal text-slate-400 hover:text-white p-1" data-close="modal-tech">✕</button>
+      </div>
+      <p class="text-xs text-slate-400">Adınız bu cihazda kaydedilir ve eklediğiniz tüm test/bakım kayıtlarına otomatik olarak işlenir.</p>
+      <div>
+        <label class="block text-xs font-semibold text-slate-300 mb-1">Ad Soyad</label>
+        <input id="input-tech-name" type="text" placeholder="Örn: Ahmet Yılmaz"
+          class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm focus:border-orange-500 focus:outline-none" />
+      </div>
+      <div class="flex justify-end gap-2 pt-1">
+        <button type="button" class="close-modal px-4 py-2 rounded-xl bg-slate-700 text-slate-200 text-sm font-semibold" data-close="modal-tech">Vazgeç</button>
+        <button id="btn-save-tech" type="button" class="px-4 py-2 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-sm font-bold">Kaydet</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: ADD / EDIT VALVE ==================== -->
+  <div id="modal-valve" class="no-print fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-slate-800 border border-slate-700 rounded-t-3xl sm:rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-700 pb-3">
+        <h3 id="modal-valve-title" class="text-base font-bold text-white">Yeni Valf Ekle</h3>
+        <button type="button" class="close-modal text-slate-400 hover:text-white p-1.5" data-close="modal-valve">✕</button>
+      </div>
+
+      <form id="form-valve" class="space-y-3">
+        <input type="hidden" id="valve-id" />
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Tag No *</label>
+            <input id="v-tag" type="text" required placeholder="Örn: PSV-101"
+              class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm focus:border-orange-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Seri No *</label>
+            <input id="v-serial" type="text" required placeholder="Örn: SN-2024-88"
+              class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm focus:border-orange-500 focus:outline-none" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Marka / Model</label>
+            <input id="v-brand" type="text" placeholder="Örn: Leser 441"
+              class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm focus:border-orange-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Lokasyon / Kazan *</label>
+            <input id="v-location" type="text" required placeholder="Örn: Kazan 1 Üstü"
+              class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm focus:border-orange-500 focus:outline-none" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2.5">
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Set Basıncı (bar) *</label>
+            <input id="v-setp" type="number" step="any" required placeholder="16.0"
+              class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm focus:border-orange-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Sit Çapı (mm)</label>
+            <input id="v-seat" type="number" step="any" placeholder="45"
+              class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm focus:border-orange-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Bağlantı (DN/In)</label>
+            <input id="v-conn" type="text" placeholder="DN50/80"
+              class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm focus:border-orange-500 focus:outline-none" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Durum</label>
+          <select id="v-status" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm focus:border-orange-500 focus:outline-none">
+            <option value="Uygun">Uygun</option>
+            <option value="Bakım Gerekli">Bakım Gerekli</option>
+            <option value="Revizyonda">Revizyonda</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Notlar</label>
+          <textarea id="v-notes" rows="2" placeholder="Valf hakkında teknik notlar..."
+            class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm focus:border-orange-500 focus:outline-none"></textarea>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" class="close-modal px-4 py-2.5 rounded-xl bg-slate-700 text-slate-200 text-sm font-semibold" data-close="modal-valve">İptal</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-sm font-bold shadow-lg shadow-orange-500/20">Kaydet</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: VALVE DETAIL & HISTORY ==================== -->
+  <div id="modal-valve-detail" class="no-print fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-slate-800 border border-slate-700 rounded-t-3xl sm:rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-700 pb-3">
+        <h3 id="detail-valve-title" class="text-base font-bold text-white">Valf Detayı</h3>
+        <button type="button" class="close-modal text-slate-400 hover:text-white p-1.5" data-close="modal-valve-detail">✕</button>
+      </div>
+      <div id="detail-valve-body" class="space-y-4"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: ADD TEST / MAINTENANCE LOG ==================== -->
+  <div id="modal-test" class="no-print fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-slate-800 border border-slate-700 rounded-t-3xl sm:rounded-2xl w-full max-w-lg max-h-[92vh] overflow-y-auto p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-700 pb-3">
+        <h3 class="text-base font-bold text-white">Yeni Test / Bakım Kaydı</h3>
+        <button type="button" class="close-modal text-slate-400 hover:text-white p-1.5" data-close="modal-test">✕</button>
+      </div>
+
+      <form id="form-test" class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Valf Seçimi *</label>
+          <select id="t-valve" required class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm focus:border-orange-500 focus:outline-none">
+            <option value="">Valf seçiniz...</option>
+          </select>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Ortam *</label>
+            <select id="t-env" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm focus:border-orange-500 focus:outline-none">
+              <option value="Saha">Saha (PreVenTest)</option>
+              <option value="Atölye">Atölye (Test Standı / Lapping)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Tarih *</label>
+            <input id="t-date" type="date" required
+              class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm focus:border-orange-500 focus:outline-none" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Teknisyen Adı *</label>
+          <input id="t-tech" type="text" required placeholder="Teknisyen adı"
+            class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm focus:border-orange-500 focus:outline-none" />
+        </div>
+
+        <!-- Field PreVenTest Inputs -->
+        <div id="field-extra-inputs" class="grid grid-cols-2 gap-3 bg-slate-900/60 p-3 rounded-xl border border-slate-700/70">
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Hat Basıncı (bar)</label>
+            <input id="t-linep" type="number" step="any" placeholder="Örn: 12.0"
+              class="w-full px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 text-white text-sm focus:border-orange-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Uygulanan Kuvvet (N)</label>
+            <input id="t-force" type="number" step="any" placeholder="Örn: 1450"
+              class="w-full px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 text-white text-sm focus:border-orange-500 focus:outline-none" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Ölçülen Açma (bar) *</label>
+            <input id="t-openp" type="number" step="any" required placeholder="Örn: 16.2"
+              class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm focus:border-orange-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Kapanma Basıncı (bar)</label>
+            <input id="t-closep" type="number" step="any" placeholder="Örn: 14.8"
+              class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm focus:border-orange-500 focus:outline-none" />
+          </div>
+        </div>
+
+        <!-- Auto-calculated Deviation Box -->
+        <div id="t-dev-box" class="hidden rounded-xl p-3 text-xs font-semibold flex items-center justify-between">
+          <span id="t-dev-text">Sapma: —</span>
+          <span id="t-dev-badge" class="px-2 py-0.5 rounded-full text-[11px] font-bold"></span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Sit / Disk İşlemi</label>
+            <select id="t-seat-op" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm focus:border-orange-500 focus:outline-none">
+              <option value="Sızdırmazlık Uygun">Sızdırmazlık Uygun</option>
+              <option value="Lapping Yapıldı">Lapping Yapıldı</option>
+              <option value="Torna/Taşlama">Torna/Taşlama</option>
+              <option value="Yay/Parça Değişimi">Yay/Parça Değişimi</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Sonuç *</label>
+            <select id="t-result" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm focus:border-orange-500 focus:outline-none">
+              <option value="Geçti">Geçti</option>
+              <option value="Kaldı">Kaldı</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Açıklama / Notlar</label>
+          <textarea id="t-notes" rows="2" placeholder="Test gözlemleri, yapılan ayarlar..."
+            class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm focus:border-orange-500 focus:outline-none"></textarea>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" class="close-modal px-4 py-2.5 rounded-xl bg-slate-700 text-slate-200 text-sm font-semibold" data-close="modal-test">İptal</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-sm font-bold shadow-lg shadow-orange-500/20">Kaydı Ekle</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== CUSTOM CONFIRM MODAL (No window.confirm) ==================== -->
+  <div id="modal-confirm" class="no-print fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-800 border border-slate-700 rounded-2xl w-full max-w-sm p-5 shadow-2xl space-y-4">
+      <h3 class="text-base font-bold text-white">Onay Gerekli</h3>
+      <p id="confirm-message" class="text-sm text-slate-300">Bu kaydı silmek istediğinize emin misiniz?</p>
+      <div class="flex justify-end gap-2">
+        <button id="btn-confirm-cancel" type="button" class="px-4 py-2 rounded-xl bg-slate-700 text-slate-200 text-sm font-semibold">Vazgeç</button>
+        <button id="btn-confirm-ok" type="button" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-bold">Sil</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toast" class="no-print fixed top-16 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-xl text-sm font-semibold shadow-xl border transition-all"></div>
+
+  <!-- ==================== APPLICATION SCRIPT (FIREBASE v10 MODULAR) ==================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      initializeFirestore,
+      getFirestore,
+      persistentLocalCache,
+      persistentMultipleTabManager,
+      collection,
+      addDoc,
+      updateDoc,
+      deleteDoc,
+      doc,
+      onSnapshot,
+      query,
+      orderBy,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    // ==================== 1. FIREBASE INITIALIZATION ====================
+    const firebaseConfig = {
+      apiKey: "AIzaSyAkNR-QGb-z2-cc99YE-HHCBaUsOnH_yI0",
+      authDomain: "emniyet-valf-takip.firebaseapp.com",
+      projectId: "emniyet-valf-takip",
+      storageBucket: "emniyet-valf-takip.firebasestorage.app",
+      messagingSenderId: "258226469242",
+      appId: "1:258226469242:web:c990d78e619f19e764fec3",
+      measurementId: "G-BQFHMWVX6E"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    let db;
+    try {
+      db = initializeFirestore(app, {
+        localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() })
+      });
+    } catch (err) {
+      console.warn("Kalıcı çevrimdışı önbellek başlatılamadı, standart Firestore kullanılıyor:", err);
+      db = getFirestore(app);
+    }
+
+    const valvesCol = collection(db, "valves");
+    const testsCol = collection(db, "tests");
+
+    // ==================== 2. GLOBAL STATE ====================
+    let valves = [];
+    let tests = [];
+    let activeValveFilter = "ALL";
+    let activeTestFilter = "ALL";
+    let calcForceUnit = "N"; // "N" or "kgf"
+    let pendingConfirmAction = null;
+
+    // ==================== 3. UTILITIES ====================
+    function showToast(msg, type = "success") {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.className = "no-print fixed top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl text-sm font-semibold shadow-xl border transition-all " +
+        (type === "error"
+          ? "bg-red-950/95 border-red-500/50 text-red-200"
+          : type === "info"
+            ? "bg-slate-800/95 border-slate-600 text-slate-100"
+            : "bg-emerald-950/95 border-emerald-500/50 text-emerald-200");
+      toast.classList.remove("hidden");
+      clearTimeout(toast._timer);
+      toast._timer = setTimeout(() => toast.classList.add("hidden"), 3000);
+    }
+
+    function openConfirm(message, onConfirm) {
+      document.getElementById("confirm-message").textContent = message;
+      pendingConfirmAction = onConfirm;
+      document.getElementById("modal-confirm").classList.remove("hidden");
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return "";
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function getStatusBadge(status) {
+      if (status === "Uygun") {
+        return `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">Uygun</span>`;
+      }
+      if (status === "Bakım Gerekli") {
+        return `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-red-500/15 text-red-400 border border-red-500/30">Bakım Gerekli</span>`;
+      }
+      return `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-400 border border-amber-500/30">Revizyonda</span>`;
+    }
+
+    function todayISO() {
+      return new Date().toISOString().split("T")[0];
+    }
+
+    // ==================== 4. NETWORK STATUS & TECHNICIAN ====================
+    function updateNetworkBadge() {
+      const badge = document.getElementById("network-badge");
+      const dot = document.getElementById("network-dot");
+      const text = document.getElementById("network-text");
+      if (navigator.onLine) {
+        badge.className = "flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30";
+        dot.className = "w-2 h-2 rounded-full bg-emerald-400 animate-pulse";
+        text.textContent = "Çevrimiçi";
+      } else {
+        badge.className = "flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30";
+        dot.className = "w-2 h-2 rounded-full bg-amber-400";
+        text.textContent = "Çevrimdışı";
+      }
+    }
+    window.addEventListener("online", () => { updateNetworkBadge(); showToast("Bağlantı sağlandı, veriler senkronize ediliyor.", "info"); });
+    window.addEventListener("offline", () => { updateNetworkBadge(); showToast("Çevrimdışı mod: Kayıtlar cihazda tutulacak.", "info"); });
+    updateNetworkBadge();
+
+    function getTechnicianName() {
+      return localStorage.getItem("valftakip_tech_name") || "";
+    }
+    function refreshTechnicianUI() {
+      const name = getTechnicianName();
+      document.getElementById("header-tech-name").textContent = name || "Teknisyen Seç";
+      document.getElementById("input-tech-name").value = name;
+    }
+    refreshTechnicianUI();
+
+    document.getElementById("btn-tech-modal").addEventListener("click", () => {
+      document.getElementById("input-tech-name").value = getTechnicianName();
+      document.getElementById("modal-tech").classList.remove("hidden");
+    });
+
+    document.getElementById("btn-save-tech").addEventListener("click", () => {
+      const val = document.getElementById("input-tech-name").value.trim();
+      if (!val) {
+        showToast("Lütfen adınızı girin.", "error");
+        return;
+      }
+      localStorage.setItem("valftakip_tech_name", val);
+      refreshTechnicianUI();
+      document.getElementById("modal-tech").classList.add("hidden");
+      showToast(`Teknisyen güncellendi: ${val}`);
+    });
+
+    // ==================== 5. NAVIGATION & MODALS ====================
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const target = btn.dataset.tab;
+        document.querySelectorAll(".tab-panel").forEach(p => p.classList.add("hidden"));
+        document.getElementById(`tab-${target}`).classList.remove("hidden");
+
+        document.querySelectorAll(".nav-btn").forEach(b => {
+          b.className = "nav-btn flex flex-col items-center justify-center py-2 rounded-xl text-slate-400 hover:text-slate-200 transition";
+        });
+        btn.className = "nav-btn flex flex-col items-center justify-center py-2 rounded-xl text-orange-400 bg-orange-500/10 transition";
+
+        if (target === "rapor") {
+          populateReportSelector();
+        }
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    });
+
+    document.querySelectorAll(".close-modal").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.getElementById(btn.dataset.close).classList.add("hidden");
+      });
+    });
+
+    document.getElementById("btn-confirm-cancel").addEventListener("click", () => {
+      document.getElementById("modal-confirm").classList.add("hidden");
+      pendingConfirmAction = null;
+    });
+    document.getElementById("btn-confirm-ok").addEventListener("click", async () => {
+      document.getElementById("modal-confirm").classList.add("hidden");
+      if (pendingConfirmAction) {
+        await pendingConfirmAction();
+        pendingConfirmAction = null;
+      }
+    });
+
+    // ==================== 6. REAL-TIME FIRESTORE SYNC ====================
+    onSnapshot(query(valvesCol, orderBy("tagNo", "asc")), (snapshot) => {
+      valves = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+      renderValves();
+      populateTestValveDropdown();
+      populateReportSelector();
+    }, (error) => {
+      console.error("Valf senkronizasyon hatası:", error);
+      showToast("Valf verileri alınırken hata oluştu.", "error");
+    });
+
+    onSnapshot(query(testsCol, orderBy("createdAt", "desc")), (snapshot) => {
+      tests = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+      renderTests();
+      populateReportSelector();
+    }, (error) => {
+      console.error("Test senkronizasyon hatası:", error);
+      showToast("Test kayıtları alınırken hata oluştu.", "error");
+    });
+
+    // ==================== 7. TAB 1: ENVANTER LOGIC ====================
+    function renderValves() {
+      // KPIs
+      const total = valves.length;
+      const ok = valves.filter(v => v.status === "Uygun").length;
+      const alertCount = valves.filter(v => v.status === "Bakım Gerekli" || v.status === "Revizyonda").length;
+      document.getElementById("kpi-total").textContent = total;
+      document.getElementById("kpi-ok").textContent = ok;
+      document.getElementById("kpi-alert").textContent = alertCount;
+
+      const q = document.getElementById("valve-search").value.trim().toLowerCase();
+      const filtered = valves.filter(v => {
+        const matchFilter = activeValveFilter === "ALL" || v.status === activeValveFilter;
+        const matchSearch = !q ||
+          (v.tagNo || "").toLowerCase().includes(q) ||
+          (v.serialNo || "").toLowerCase().includes(q) ||
+          (v.location || "").toLowerCase().includes(q);
+        return matchFilter && matchSearch;
+      });
+
+      const container = document.getElementById("valve-list");
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="col-span-full bg-slate-800/60 border border-dashed border-slate-700 rounded-2xl p-8 text-center">
+            <p class="text-slate-400 text-sm">Gösterilecek valf kaydı bulunamadı.</p>
+            <p class="text-slate-500 text-xs mt-1">Yeni valf eklemek için yukarıdaki "+ Yeni Valf Ekle" butonunu kullanın.</p>
+          </div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(v => `
+        <div class="bg-slate-800 border border-slate-700/80 hover:border-slate-600 rounded-2xl p-4 shadow-sm transition flex flex-col justify-between gap-3">
+          <div class="cursor-pointer valve-open-detail" data-id="${v.id}">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <h3 class="text-base font-extrabold text-white tracking-tight">${escapeHtml(v.tagNo)}</h3>
+                <p class="text-xs text-slate-400 mt-0.5">${escapeHtml(v.location || "Lokasyon belirtilmedi")}</p>
+              </div>
+              ${getStatusBadge(v.status)}
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 mt-3 pt-3 border-t border-slate-700/70 text-xs">
+              <div>
+                <span class="text-slate-400 block text-[11px]">Set Basıncı</span>
+                <span class="font-bold text-orange-400">${v.setPressure ?? "—"} bar</span>
+              </div>
+              <div>
+                <span class="text-slate-400 block text-[11px]">Sit Çapı</span>
+                <span class="font-semibold text-slate-200">${v.seatDiameter ? v.seatDiameter + " mm" : "—"}</span>
+              </div>
+              <div>
+                <span class="text-slate-400 block text-[11px]">Son Test</span>
+                <span class="font-semibold text-slate-200">${v.lastTestDate || "—"}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 pt-2 border-t border-slate-700/60">
+            <button type="button" class="valve-open-detail flex-1 py-2 rounded-xl bg-slate-700/70 hover:bg-slate-700 text-slate-100 text-xs font-semibold transition" data-id="${v.id}">Detay / Geçmiş</button>
+            <button type="button" class="valve-edit px-3 py-2 rounded-xl bg-slate-700/70 hover:bg-slate-700 text-orange-400 text-xs font-semibold transition" data-id="${v.id}">Düzenle</button>
+            <button type="button" class="valve-delete px-3 py-2 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-400 text-xs font-semibold transition" data-id="${v.id}">Sil</button>
+          </div>
+        </div>
+      `).join("");
+
+      // Bind card events
+      container.querySelectorAll(".valve-open-detail").forEach(el => {
+        el.addEventListener("click", () => openValveDetail(el.dataset.id));
+      });
+      container.querySelectorAll(".valve-edit").forEach(el => {
+        el.addEventListener("click", () => openValveForm(el.dataset.id));
+      });
+      container.querySelectorAll(".valve-delete").forEach(el => {
+        el.addEventListener("click", () => {
+          const v = valves.find(x => x.id === el.dataset.id);
+          openConfirm(`"${v?.tagNo || "Bu valf"}" kaydını silmek istediğinize emin misiniz?`, async () => {
+            try {
+              await deleteDoc(doc(db, "valves", el.dataset.id));
+              showToast("Valf kaydı silindi.");
+            } catch (err) {
+              showToast("Silme işlemi başarısız.", "error");
+            }
+          });
+        });
+      });
+    }
+
+    document.getElementById("valve-search").addEventListener("input", renderValves);
+
+    document.querySelectorAll(".valve-filter-pill").forEach(pill => {
+      pill.addEventListener("click", () => {
+        activeValveFilter = pill.dataset.filter;
+        document.querySelectorAll(".valve-filter-pill").forEach(p => {
+          p.className = "valve-filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700 shrink-0 transition";
+        });
+        pill.className = "valve-filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-orange-500 text-white shrink-0 transition";
+        renderValves();
+      });
+    });
+
+    function openValveForm(valveId = null) {
+      const form = document.getElementById("form-valve");
+      form.reset();
+      document.getElementById("valve-id").value = "";
+
+      if (valveId) {
+        const v = valves.find(x => x.id === valveId);
+        if (!v) return;
+        document.getElementById("modal-valve-title").textContent = `Valf Düzenle: ${v.tagNo}`;
+        document.getElementById("valve-id").value = v.id;
+        document.getElementById("v-tag").value = v.tagNo || "";
+        document.getElementById("v-serial").value = v.serialNo || "";
+        document.getElementById("v-brand").value = v.brandModel || "";
+        document.getElementById("v-location").value = v.location || "";
+        document.getElementById("v-setp").value = v.setPressure ?? "";
+        document.getElementById("v-seat").value = v.seatDiameter ?? "";
+        document.getElementById("v-conn").value = v.connectionSize || "";
+        document.getElementById("v-status").value = v.status || "Uygun";
+        document.getElementById("v-notes").value = v.notes || "";
+      } else {
+        document.getElementById("modal-valve-title").textContent = "Yeni Valf Ekle";
+      }
+      document.getElementById("modal-valve").classList.remove("hidden");
+    }
+
+    document.getElementById("btn-add-valve").addEventListener("click", () => openValveForm(null));
+
+    document.getElementById("form-valve").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const id = document.getElementById("valve-id").value;
+      const payload = {
+        tagNo: document.getElementById("v-tag").value.trim(),
+        serialNo: document.getElementById("v-serial").value.trim(),
+        brandModel: document.getElementById("v-brand").value.trim(),
+        location: document.getElementById("v-location").value.trim(),
+        setPressure: parseFloat(document.getElementById("v-setp").value) || 0,
+        seatDiameter: document.getElementById("v-seat").value ? parseFloat(document.getElementById("v-seat").value) : null,
+        connectionSize: document.getElementById("v-conn").value.trim(),
+        status: document.getElementById("v-status").value,
+        notes: document.getElementById("v-notes").value.trim(),
+        updatedAt: serverTimestamp()
+      };
+
+      try {
+        if (id) {
+          await updateDoc(doc(db, "valves", id), payload);
+          showToast("Valf bilgileri güncellendi.");
+        } else {
+          payload.createdAt = serverTimestamp();
+          await addDoc(valvesCol, payload);
+          showToast("Yeni valf envantere eklendi.");
+        }
+        document.getElementById("modal-valve").classList.add("hidden");
+      } catch (err) {
+        console.error(err);
+        showToast("Valf kaydedilemedi.", "error");
+      }
+    });
+
+    function openValveDetail(valveId) {
+      const v = valves.find(x => x.id === valveId);
+      if (!v) return;
+      const vTests = tests.filter(t => t.valveId === valveId);
+
+      document.getElementById("detail-valve-title").textContent = `${v.tagNo} — Teknik Detay`;
+      document.getElementById("detail-valve-body").innerHTML = `
+        <div class="bg-slate-900/70 border border-slate-700 rounded-xl p-3.5 space-y-2 text-xs">
+          <div class="flex justify-between items-center pb-2 border-b border-slate-700">
+            <span class="text-slate-400">Durum</span>
+            ${getStatusBadge(v.status)}
+          </div>
+          <div class="grid grid-cols-2 gap-y-2 gap-x-4 pt-1">
+            <div><span class="text-slate-400 block">Seri No</span><span class="font-semibold text-white">${escapeHtml(v.serialNo || "—")}</span></div>
+            <div><span class="text-slate-400 block">Marka / Model</span><span class="font-semibold text-white">${escapeHtml(v.brandModel || "—")}</span></div>
+            <div><span class="text-slate-400 block">Lokasyon / Kazan</span><span class="font-semibold text-white">${escapeHtml(v.location || "—")}</span></div>
+            <div><span class="text-slate-400 block">Set Basıncı</span><span class="font-bold text-orange-400">${v.setPressure ?? "—"} bar</span></div>
+            <div><span class="text-slate-400 block">Efektif Sit Çapı</span><span class="font-semibold text-white">${v.seatDiameter ? v.seatDiameter + " mm" : "—"}</span></div>
+            <div><span class="text-slate-400 block">Bağlantı Ölçüsü</span><span class="font-semibold text-white">${escapeHtml(v.connectionSize || "—")}</span></div>
+          </div>
+          ${v.notes ? `<div class="pt-2 border-t border-slate-700"><span class="text-slate-400 block">Notlar</span><p class="text-slate-200 mt-0.5">${escapeHtml(v.notes)}</p></div>` : ""}
+        </div>
+
+        <div>
+          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Test ve Bakım Geçmişi (${vTests.length})</h4>
+          ${vTests.length === 0
+            ? `<p class="text-xs text-slate-500 bg-slate-900/50 rounded-xl p-4 text-center">Bu valf için henüz test kaydı girilmemiş.</p>`
+            : `<div class="space-y-2">${vTests.map(t => `
+                <div class="bg-slate-900/70 border border-slate-700/80 rounded-xl p-3 text-xs space-y-1">
+                  <div class="flex justify-between items-center">
+                    <span class="font-bold text-white">${escapeHtml(t.date)} • ${escapeHtml(t.environment)}</span>
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${t.result === "Geçti" ? "bg-emerald-500/15 text-emerald-400" : "bg-red-500/15 text-red-400"}">${escapeHtml(t.result)}</span>
+                  </div>
+                  <p class="text-slate-300">Açma: <b class="text-orange-400">${t.openingPressure} bar</b> | Sapma: <b>${t.deviationPct != null ? (t.deviationPct > 0 ? "+" : "") + t.deviationPct.toFixed(2) + "%" : "—"}</b></p>
+                  <p class="text-slate-400">İşlem: ${escapeHtml(t.seatOperation)} • Teknisyen: ${escapeHtml(t.technician)}</p>
+                </div>`).join("")}</div>`
+          }
+        </div>
+      `;
+      document.getElementById("modal-valve-detail").classList.remove("hidden");
+    }
+
+    // ==================== 8. TAB 2: TEST / BAKIM LOGIC ====================
+    function populateTestValveDropdown() {
+      const sel = document.getElementById("t-valve");
+      const current = sel.value;
+      sel.innerHTML = `<option value="">Valf seçiniz...</option>` +
+        valves.map(v => `<option value="${v.id}">${escapeHtml(v.tagNo)} — ${escapeHtml(v.location)} (Set: ${v.setPressure} bar)</option>`).join("");
+      if (current) sel.value = current;
+    }
+
+    function updateTestDeviationPreview() {
+      const valveId = document.getElementById("t-valve").value;
+      const openP = parseFloat(document.getElementById("t-openp").value);
+      const box = document.getElementById("t-dev-box");
+      const v = valves.find(x => x.id === valveId);
+
+      if (!v || isNaN(openP) || !v.setPressure) {
+        box.classList.add("hidden");
+        return;
+      }
+
+      const diffPct = ((openP - v.setPressure) / v.setPressure) * 100;
+      const isOk = Math.abs(diffPct) <= 3.0;
+      const sign = diffPct > 0 ? "+" : "";
+
+      box.classList.remove("hidden");
+      box.className = "rounded-xl p-3 text-xs font-semibold flex items-center justify-between border " +
+        (isOk ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-300" : "bg-red-500/10 border-red-500/30 text-red-300");
+
+      document.getElementById("t-dev-text").textContent = `Set: ${v.setPressure} bar | Sapma: ${sign}${diffPct.toFixed(2)}%`;
+      const badge = document.getElementById("t-dev-badge");
+      badge.textContent = isOk ? "UYGUN (±%3)" : "TOLERANS DIŞI";
+      badge.className = "px-2 py-0.5 rounded-full text-[11px] font-bold " + (isOk ? "bg-emerald-500/20 text-emerald-300" : "bg-red-500/20 text-red-300");
+    }
+
+    document.getElementById("t-valve").addEventListener("change", updateTestDeviationPreview);
+    document.getElementById("t-openp").addEventListener("input", updateTestDeviationPreview);
+    document.getElementById("t-env").addEventListener("change", (e) => {
+      document.getElementById("field-extra-inputs").classList.toggle("hidden", e.target.value !== "Saha");
+    });
+
+    document.getElementById("btn-add-test").addEventListener("click", () => {
+      if (valves.length === 0) {
+        showToast("Önce Envanter sekmesinden en az bir valf ekleyin.", "error");
+        return;
+      }
+      document.getElementById("form-test").reset();
+      document.getElementById("t-date").value = todayISO();
+      document.getElementById("t-tech").value = getTechnicianName();
+      document.getElementById("field-extra-inputs").classList.remove("hidden");
+      document.getElementById("t-dev-box").classList.add("hidden");
+      document.getElementById("modal-test").classList.remove("hidden");
+    });
+
+    document.getElementById("form-test").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const valveId = document.getElementById("t-valve").value;
+      const v = valves.find(x => x.id === valveId);
+      if (!v) return;
+
+      const openP = parseFloat(document.getElementById("t-openp").value);
+      const closeP = document.getElementById("t-closep").value ? parseFloat(document.getElementById("t-closep").value) : null;
+      const lineP = document.getElementById("t-linep").value ? parseFloat(document.getElementById("t-linep").value) : null;
+      const forceN = document.getElementById("t-force").value ? parseFloat(document.getElementById("t-force").value) : null;
+      const devPct = v.setPressure ? ((openP - v.setPressure) / v.setPressure) * 100 : null;
+      const dateStr = document.getElementById("t-date").value;
+      const resultStr = document.getElementById("t-result").value;
+      const techName = document.getElementById("t-tech").value.trim();
+
+      if (techName) {
+        localStorage.setItem("valftakip_tech_name", techName);
+        refreshTechnicianUI();
+      }
+
+      const testPayload = {
+        valveId: v.id,
+        valveTag: v.tagNo,
+        valveLocation: v.location || "",
+        valveSetPressure: v.setPressure || 0,
+        environment: document.getElementById("t-env").value,
+        date: dateStr,
+        technician: techName,
+        linePressure: lineP,
+        appliedForce: forceN,
+        openingPressure: openP,
+        closingPressure: closeP,
+        deviationPct: devPct,
+        seatOperation: document.getElementById("t-seat-op").value,
+        result: resultStr,
+        notes: document.getElementById("t-notes").value.trim(),
+        createdAt: serverTimestamp()
+      };
+
+      try {
+        await addDoc(testsCol, testPayload);
+        // Automatically update valve's last test date and status
+        const newValveStatus = resultStr === "Geçti" ? "Uygun" : "Bakım Gerekli";
+        await updateDoc(doc(db, "valves", v.id), {
+          lastTestDate: dateStr,
+          status: newValveStatus,
+          updatedAt: serverTimestamp()
+        });
+        document.getElementById("modal-test").classList.add("hidden");
+        showToast("Test kaydı eklendi ve valf durumu güncellendi.");
+      } catch (err) {
+        console.error(err);
+        showToast("Test kaydı eklenirken hata oluştu.", "error");
+      }
+    });
+
+    function renderTests() {
+      const filtered = tests.filter(t => activeTestFilter === "ALL" || t.environment === activeTestFilter);
+      const container = document.getElementById("test-list");
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="bg-slate-800/60 border border-dashed border-slate-700 rounded-2xl p-8 text-center">
+            <p class="text-slate-400 text-sm">Henüz test veya bakım kaydı bulunmuyor.</p>
+          </div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(t => {
+        const isPass = t.result === "Geçti";
+        const devStr = t.deviationPct != null ? `${t.deviationPct > 0 ? "+" : ""}${t.deviationPct.toFixed(2)}%` : "—";
+        return `
+          <div class="bg-slate-800 border border-slate-700/80 rounded-2xl p-4 shadow-sm space-y-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="text-base font-extrabold text-white">${escapeHtml(t.valveTag)}</span>
+                  <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold ${t.environment === "Saha" ? "bg-sky-500/15 text-sky-400" : "bg-purple-500/15 text-purple-400"}">${escapeHtml(t.environment)}</span>
+                </div>
+                <p class="text-xs text-slate-400 mt-0.5">${escapeHtml(t.date)} • ${escapeHtml(t.technician)} ${t.valveLocation ? "• " + escapeHtml(t.valveLocation) : ""}</p>
+              </div>
+              <span class="px-2.5 py-1 rounded-full text-xs font-bold shrink-0 ${isPass ? "bg-emerald-500/15 text-emerald-400 border border-emerald-500/30" : "bg-red-500/15 text-red-400 border border-red-500/30"}">${escapeHtml(t.result)}</span>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 bg-slate-900/60 rounded-xl p-2.5 text-xs">
+              <div>
+                <span class="text-slate-400 block text-[10px]">Açma Basıncı</span>
+                <span class="font-bold text-orange-400">${t.openingPressure} bar</span>
+              </div>
+              <div>
+                <span class="text-slate-400 block text-[10px]">Sapma</span>
+                <span class="font-bold ${Math.abs(t.deviationPct || 0) <= 3 ? "text-emerald-400" : "text-red-400"}">${devStr}</span>
+              </div>
+              <div>
+                <span class="text-slate-400 block text-[10px]">Sit / Disk</span>
+                <span class="font-semibold text-slate-200 truncate block">${escapeHtml(t.seatOperation)}</span>
+              </div>
+            </div>
+
+            ${t.notes ? `<p class="text-xs text-slate-300 bg-slate-900/40 rounded-lg px-3 py-2">${escapeHtml(t.notes)}</p>` : ""}
+
+            <div class="flex justify-end pt-1">
+              <button type="button" class="test-delete text-xs font-semibold text-red-400 hover:text-red-300 px-2.5 py-1 rounded-lg bg-red-500/10" data-id="${t.id}">Kaydı Sil</button>
+            </div>
+          </div>`;
+      }).join("");
+
+      container.querySelectorAll(".test-delete").forEach(btn => {
+        btn.addEventListener("click", () => {
+          openConfirm("Bu test kaydını kalıcı olarak silmek istiyor musunuz?", async () => {
+            try {
+              await deleteDoc(doc(db, "tests", btn.dataset.id));
+              showToast("Test kaydı silindi.");
+            } catch (err) {
+              showToast("Silme işlemi başarısız.", "error");
+            }
+          });
+        });
+      });
+    }
+
+    document.querySelectorAll(".test-filter-pill").forEach(pill => {
+      pill.addEventListener("click", () => {
+        activeTestFilter = pill.dataset.testFilter;
+        document.querySelectorAll(".test-filter-pill").forEach(p => {
+          p.className = "test-filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700 shrink-0 transition";
+        });
+        pill.className = "test-filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-orange-500 text-white shrink-0 transition";
+        renderTests();
+      });
+    });
+
+    // ==================== 9. TAB 3: HESAPLA (ENGINEERING TOOLS) ====================
+    function calcPreVenTest() {
+      const d = parseFloat(document.getElementById("calc-d").value);
+      const pHat = parseFloat(document.getElementById("calc-phat").value);
+      const fVal = parseFloat(document.getElementById("calc-f").value);
+
+      if (!isNaN(d) && d > 0) {
+        const areaMm2 = Math.PI * Math.pow(d / 2, 2);
+        const areaCm2 = areaMm2 / 100;
+        document.getElementById("res-area-mm2").textContent = `${areaMm2.toFixed(2)} mm²`;
+        document.getElementById("res-area-cm2").textContent = `${areaCm2.toFixed(2)} cm²`;
+
+        if (!isNaN(pHat) && !isNaN(fVal)) {
+          const fNewton = calcForceUnit === "kgf" ? fVal * 9.80665 : fVal;
+          const pSet = pHat + (fNewton / areaMm2) * 10;
+          document.getElementById("res-pset").textContent = `${pSet.toFixed(2)} bar`;
+        } else {
+          document.getElementById("res-pset").textContent = "— bar";
+        }
+      } else {
+        document.getElementById("res-area-mm2").textContent = "—";
+        document.getElementById("res-area-cm2").textContent = "—";
+        document.getElementById("res-pset").textContent = "— bar";
+      }
+    }
+
+    ["calc-d", "calc-phat", "calc-f"].forEach(id => {
+      document.getElementById(id).addEventListener("input", calcPreVenTest);
+    });
+
+    document.getElementById("unit-n").addEventListener("click", () => {
+      calcForceUnit = "N";
+      document.getElementById("unit-n").className = "px-2 py-0.5 rounded-md bg-orange-500 text-white font-bold";
+      document.getElementById("unit-kgf").className = "px-2 py-0.5 rounded-md text-slate-400 font-semibold";
+      calcPreVenTest();
+    });
+    document.getElementById("unit-kgf").addEventListener("click", () => {
+      calcForceUnit = "kgf";
+      document.getElementById("unit-kgf").className = "px-2 py-0.5 rounded-md bg-orange-500 text-white font-bold";
+      document.getElementById("unit-n").className = "px-2 py-0.5 rounded-md text-slate-400 font-semibold";
+      calcPreVenTest();
+    });
+
+    // Tool 2: Tolerance Check (±3%)
+    function calcTolerance() {
+      const setP = parseFloat(document.getElementById("tol-set").value);
+      const measP = parseFloat(document.getElementById("tol-meas").value);
+      const banner = document.getElementById("tol-banner");
+
+      if (isNaN(setP) || setP <= 0) {
+        document.getElementById("tol-min").textContent = "—";
+        document.getElementById("tol-max").textContent = "—";
+        document.getElementById("tol-diff").textContent = "—";
+        banner.classList.add("hidden");
+        return;
+      }
+
+      const minP = setP * 0.97;
+      const maxP = setP * 1.03;
+      document.getElementById("tol-min").textContent = `${minP.toFixed(2)} bar`;
+      document.getElementById("tol-max").textContent = `${maxP.toFixed(2)} bar`;
+
+      if (!isNaN(measP)) {
+        const diffBar = measP - setP;
+        const diffPct = (diffBar / setP) * 100;
+        const sign = diffBar > 0 ? "+" : "";
+        document.getElementById("tol-diff").textContent = `${sign}${diffBar.toFixed(2)} bar (${sign}${diffPct.toFixed(2)}%)`;
+
+        const isOk = Math.abs(diffPct) <= 3.0;
+        banner.classList.remove("hidden");
+        banner.className = "rounded-xl p-3.5 text-center font-extrabold text-sm tracking-wide border " +
+          (isOk
+            ? "bg-emerald-500/15 border-emerald-500/40 text-emerald-400"
+            : "bg-red-500/15 border-red-500/40 text-red-400");
+        banner.textContent = isOk ? "✓ UYGUN (±%3 ASME/API Toleransı İçinde)" : "✕ UYGUN DEĞİL (Tolerans Dışı — Kalibrasyon Gerekli)";
+      } else {
+        document.getElementById("tol-diff").textContent = "—";
+        banner.classList.add("hidden");
+      }
+    }
+    document.getElementById("tol-set").addEventListener("input", calcTolerance);
+    document.getElementById("tol-meas").addEventListener("input", calcTolerance);
+
+    // Tool 3: Pressure Converter
+    function convertPressure(sourceId, value) {
+      const v = parseFloat(value);
+      const ids = ["conv-bar", "conv-psi", "conv-mpa", "conv-kgcm2"];
+      if (isNaN(v)) {
+        ids.forEach(id => { if (id !== sourceId) document.getElementById(id).value = ""; });
+        return;
+      }
+      let bar = v;
+      if (sourceId === "conv-psi") bar = v / 14.5037738;
+      if (sourceId === "conv-mpa") bar = v * 10;
+      if (sourceId === "conv-kgcm2") bar = v / 1.0197162;
+
+      if (sourceId !== "conv-bar") document.getElementById("conv-bar").value = bar.toFixed(4);
+      if (sourceId !== "conv-psi") document.getElementById("conv-psi").value = (bar * 14.5037738).toFixed(3);
+      if (sourceId !== "conv-mpa") document.getElementById("conv-mpa").value = (bar / 10).toFixed(4);
+      if (sourceId !== "conv-kgcm2") document.getElementById("conv-kgcm2").value = (bar * 1.0197162).toFixed(4);
+    }
+    ["conv-bar", "conv-psi", "conv-mpa", "conv-kgcm2"].forEach(id => {
+      document.getElementById(id).addEventListener("input", (e) => convertPressure(id, e.target.value));
+    });
+
+    // ==================== 10. TAB 4: RAPOR (PDF & PRINT) ====================
+    function populateReportSelector() {
+      const mode = document.getElementById("report-mode").value;
+      const sel = document.getElementById("report-target");
+      const label = document.getElementById("report-select-label");
+      const prev = sel.value;
+
+      if (mode === "test") {
+        label.textContent = "Test Kaydı Seçin";
+        sel.innerHTML = `<option value="">Test kaydı seçiniz...</option>` +
+          tests.map(t => `<option value="${t.id}">${escapeHtml(t.date)} — ${escapeHtml(t.valveTag)} (${escapeHtml(t.environment)} / ${escapeHtml(t.result)})</option>`).join("");
+      } else {
+        label.textContent = "Valf Seçin";
+        sel.innerHTML = `<option value="">Valf seçiniz...</option>` +
+          valves.map(v => `<option value="${v.id}">${escapeHtml(v.tagNo)} — ${escapeHtml(v.location)}</option>`).join("");
+      }
+
+      if (prev && [...sel.options].some(o => o.value === prev)) {
+        sel.value = prev;
+      }
+      renderReportPreview();
+    }
+
+    function renderReportPreview() {
+      const mode = document.getElementById("report-mode").value;
+      const targetId = document.getElementById("report-target").value;
+      const box = document.getElementById("report-content");
+
+      if (!targetId) {
+        box.innerHTML = `<div class="text-center py-12 text-slate-500 text-sm">Rapor önizlemesi için yukarıdan bir kayıt seçin.</div>`;
+        return;
+      }
+
+      const reportNo = "VT-" + new Date().getFullYear() + "-" + targetId.slice(0, 6).toUpperCase();
+
+      if (mode === "test") {
+        const t = tests.find(x => x.id === targetId);
+        if (!t) return;
+        const v = valves.find(x => x.id === t.valveId) || {};
+        const devStr = t.deviationPct != null ? `${t.deviationPct > 0 ? "+" : ""}${t.deviationPct.toFixed(2)}%` : "—";
+
+        box.innerHTML = `
+          <div class="text-left space-y-5 text-slate-900">
+            <!-- Header -->
+            <div class="border-b-2 border-slate-900 pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h2 class="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900">EMNİYET VALFİ TEST VE KALİBRASYON RAPORU</h2>
+                <p class="text-xs text-slate-600 mt-0.5">ValfTakip Endüstriyel Bakım Yönetim Sistemi</p>
+              </div>
+              <div class="text-xs sm:text-right">
+                <p><b>Rapor No:</b> ${reportNo}</p>
+                <p><b>Tarih:</b> ${escapeHtml(t.date)}</p>
+                <p><b>Teknisyen:</b> ${escapeHtml(t.technician)}</p>
+              </div>
+            </div>
+
+            <!-- Valve Technical Specs -->
+            <div>
+              <h3 class="text-xs font-extrabold uppercase tracking-wider bg-slate-100 px-3 py-1.5 border-l-4 border-orange-500 mb-2">1. Valf Teknik Bilgileri</h3>
+              <table class="w-full text-xs border-collapse border border-slate-300">
+                <tbody>
+                  <tr>
+                    <td class="border border-slate-300 p-2 bg-slate-50 font-semibold w-1/4">Tag No</td>
+                    <td class="border border-slate-300 p-2 font-bold w-1/4">${escapeHtml(v.tagNo || t.valveTag)}</td>
+                    <td class="border border-slate-300 p-2 bg-slate-50 font-semibold w-1/4">Seri No</td>
+                    <td class="border border-slate-300 p-2 w-1/4">${escapeHtml(v.serialNo || "—")}</td>
+                  </tr>
+                  <tr>
+                    <td class="border border-slate-300 p-2 bg-slate-50 font-semibold">Marka / Model</td>
+                    <td class="border border-slate-300 p-2">${escapeHtml(v.brandModel || "—")}</td>
+                    <td class="border border-slate-300 p-2 bg-slate-50 font-semibold">Lokasyon / Kazan</td>
+                    <td class="border border-slate-300 p-2">${escapeHtml(v.location || t.valveLocation || "—")}</td>
+                  </tr>
+                  <tr>
+                    <td class="border border-slate-300 p-2 bg-slate-50 font-semibold">Etiket Set Basıncı</td>
+                    <td class="border border-slate-300 p-2 font-bold">${v.setPressure ?? t.valveSetPressure ?? "—"} bar</td>
+                    <td class="border border-slate-300 p-2 bg-slate-50 font-semibold">Efektif Sit Çapı</td>
+                    <td class="border border-slate-300 p-2">${v.seatDiameter ? v.seatDiameter + " mm" : "—"}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Test & Maintenance Results -->
+            <div>
+              <h3 class="text-xs font-extrabold uppercase tracking-wider bg-slate-100 px-3 py-1.5 border-l-4 border-orange-500 mb-2">2. Test ve Bakım Sonuçları</h3>
+              <table class="w-full text-xs border-collapse border border-slate-300">
+                <tbody>
+                  <tr>
+                    <td class="border border-slate-300 p-2 bg-slate-50 font-semibold w-1/4">Test Ortamı</td>
+                    <td class="border border-slate-300 p-2 w-1/4">${escapeHtml(t.environment)}</td>
+                    <td class="border border-slate-300 p-2 bg-slate-50 font-semibold w-1/4">Sit / Disk İşlemi</td>
+                    <td class="border border-slate-300 p-2 w-1/4">${escapeHtml(t.seatOperation)}</td>
+                  </tr>
+                  <tr>
+                    <td class="border border-slate-300 p-2 bg-slate-50 font-semibold">Ölçülen Açma Basıncı</td>
+                    <td class="border border-slate-300 p-2 font-bold">${t.openingPressure} bar</td>
+                    <td class="border border-slate-300 p-2 bg-slate-50 font-semibold">Kapanma Basıncı</td>
+                    <td class="border border-slate-300 p-2">${t.closingPressure != null ? t.closingPressure + " bar" : "—"}</td>
+                  </tr>
+                  <tr>
+                    <td class="border border-slate-300 p-2 bg-slate-50 font-semibold">Sapma Oranı (±%3)</td>
+                    <td class="border border-slate-300 p-2 font-bold">${devStr}</td>
+                    <td class="border border-slate-300 p-2 bg-slate-50 font-semibold">Genel Sonuç</td>
+                    <td class="border border-slate-300 p-2 font-extrabold ${t.result === "Geçti" ? "text-emerald-700" : "text-red-700"}">${escapeHtml(t.result).toUpperCase()}</td>
+                  </tr>
+                  ${t.environment === "Saha" ? `
+                  <tr>
+                    <td class="border border-slate-300 p-2 bg-slate-50 font-semibold">Hat Basıncı</td>
+                    <td class="border border-slate-300 p-2">${t.linePressure != null ? t.linePressure + " bar" : "—"}</td>
+                    <td class="border border-slate-300 p-2 bg-slate-50 font-semibold">Uygulanan Kuvvet</td>
+                    <td class="border border-slate-300 p-2">${t.appliedForce != null ? t.appliedForce + " N" : "—"}</td>
+                  </tr>` : ""}
+                </tbody>
+              </table>
+              ${t.notes ? `<div class="mt-2 p-2.5 border border-slate-300 bg-slate-50 text-xs"><b>Açıklama / Notlar:</b> ${escapeHtml(t.notes)}</div>` : ""}
+            </div>
+
+            <!-- Signatures -->
+            <div class="grid grid-cols-2 gap-8 pt-8 text-xs text-center">
+              <div class="space-y-10">
+                <p class="font-bold border-b border-slate-400 pb-1">Testi Yapan Teknisyen</p>
+                <p class="text-slate-600">${escapeHtml(t.technician)}<br/><span class="text-[10px]">İmza / Kaşe</span></p>
+              </div>
+              <div class="space-y-10">
+                <p class="font-bold border-b border-slate-400 pb-1">Onaylayan Mühendis / Amir</p>
+                <p class="text-slate-600">Ad Soyad<br/><span class="text-[10px]">İmza / Kaşe</span></p>
+              </div>
+            </div>
+          </div>
+        `;
+      } else {
+        // Valve Full History Report
+        const v = valves.find(x => x.id === targetId);
+        if (!v) return;
+        const vTests = tests.filter(t => t.valveId === v.id);
+
+        box.innerHTML = `
+          <div class="text-left space-y-5 text-slate-900">
+            <div class="border-b-2 border-slate-900 pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h2 class="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900">EMNİYET VALFİ TEST VE KALİBRASYON RAPORU</h2>
+                <p class="text-xs text-slate-600 mt-0.5">Valf Geçmişi Özet Raporu</p>
+              </div>
+              <div class="text-xs sm:text-right">
+                <p><b>Rapor No:</b> ${reportNo}</p>
+                <p><b>Tarih:</b> ${todayISO()}</p>
+                <p><b>Düzenleyen:</b> ${escapeHtml(getTechnicianName() || "—")}</p>
+              </div>
+            </div>
+
+            <div>
+              <h3 class="text-xs font-extrabold uppercase tracking-wider bg-slate-100 px-3 py-1.5 border-l-4 border-orange-500 mb-2">1. Valf Teknik Bilgileri</h3>
+              <table class="w-full text-xs border-collapse border border-slate-300">
+                <tbody>
+                  <tr>
+                    <td class="border border-slate-300 p-2 bg-slate-50 font-semibold w-1/4">Tag No</td>
+                    <td class="border border-slate-300 p-2 font-bold w-1/4">${escapeHtml(v.tagNo)}</td>
+                    <td class="border border-slate-300 p-2 bg-slate-50 font-semibold w-1/4">Seri No</td>
+                    <td class="border border-slate-300 p-2 w-1/4">${escapeHtml(v.serialNo || "—")}</td>
+                  </tr>
+                  <tr>
+                    <td class="border border-slate-300 p-2 bg-slate-50 font-semibold">Marka / Model</td>
+                    <td class="border border-slate-300 p-2">${escapeHtml(v.brandModel || "—")}</td>
+                    <td class="border border-slate-300 p-2 bg-slate-50 font-semibold">Lokasyon / Kazan</td>
+                    <td class="border border-slate-300 p-2">${escapeHtml(v.location || "—")}</td>
+                  </tr>
+                  <tr>
+                    <td class="border border-slate-300 p-2 bg-slate-50 font-semibold">Set Basıncı</td>
+                    <td class="border border-slate-300 p-2 font-bold">${v.setPressure ?? "—"} bar</td>
+                    <td class="border border-slate-300 p-2 bg-slate-50 font-semibold">Efektif Sit Çapı</td>
+                    <td class="border border-slate-300 p-2">${v.seatDiameter ? v.seatDiameter + " mm" : "—"}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div>
+              <h3 class="text-xs font-extrabold uppercase tracking-wider bg-slate-100 px-3 py-1.5 border-l-4 border-orange-500 mb-2">2. Test ve Bakım Geçmişi (${vTests.length} Kayıt)</h3>
+              ${vTests.length === 0
+                ? `<p class="text-xs text-slate-500 py-4">Bu valf için kayıtlı test bulunmamaktadır.</p>`
+                : `<table class="w-full text-[11px] border-collapse border border-slate-300">
+                    <thead>
+                      <tr class="bg-slate-100">
+                        <th class="border border-slate-300 p-1.5 text-left">Tarih</th>
+                        <th class="border border-slate-300 p-1.5 text-left">Ortam</th>
+                        <th class="border border-slate-300 p-1.5 text-left">Açma (bar)</th>
+                        <th class="border border-slate-300 p-1.5 text-left">Sapma</th>
+                        <th class="border border-slate-300 p-1.5 text-left">İşlem</th>
+                        <th class="border border-slate-300 p-1.5 text-left">Sonuç</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      ${vTests.map(t => `
+                        <tr>
+                          <td class="border border-slate-300 p-1.5">${escapeHtml(t.date)}</td>
+                          <td class="border border-slate-300 p-1.5">${escapeHtml(t.environment)}</td>
+                          <td class="border border-slate-300 p-1.5 font-bold">${t.openingPressure}</td>
+                          <td class="border border-slate-300 p-1.5">${t.deviationPct != null ? (t.deviationPct > 0 ? "+" : "") + t.deviationPct.toFixed(2) + "%" : "—"}</td>
+                          <td class="border border-slate-300 p-1.5">${escapeHtml(t.seatOperation)}</td>
+                          <td class="border border-slate-300 p-1.5 font-bold ${t.result === "Geçti" ? "text-emerald-700" : "text-red-700"}">${escapeHtml(t.result)}</td>
+                        </tr>`).join("")}
+                    </tbody>
+                  </table>`
+              }
+            </div>
+
+            <div class="grid grid-cols-2 gap-8 pt-8 text-xs text-center">
+              <div class="space-y-10">
+                <p class="font-bold border-b border-slate-400 pb-1">Testi Yapan</p>
+                <p class="text-slate-600">${escapeHtml(getTechnicianName() || "Teknisyen")}<br/><span class="text-[10px]">İmza / Kaşe</span></p>
+              </div>
+              <div class="space-y-10">
+                <p class="font-bold border-b border-slate-400 pb-1">Onaylayan</p>
+                <p class="text-slate-600">Ad Soyad<br/><span class="text-[10px]">İmza / Kaşe</span></p>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    document.getElementById("report-mode").addEventListener("change", populateReportSelector);
+    document.getElementById("report-target").addEventListener("change", renderReportPreview);
+
+    document.getElementById("btn-download-pdf").addEventListener("click", () => {
+      if (!document.getElementById("report-target").value) {
+        showToast("Önce bir test kaydı veya valf seçin.", "error");
+        return;
+      }
+      if (typeof window.html2pdf === "undefined") {
+        showToast("PDF kütüphanesi çevrimdışı modda yüklenemedi. 'Yazdır / PDF Kaydet' butonunu kullanın.", "error");
+        return;
+      }
+      const el = document.getElementById("print-area");
+      const opt = {
+        margin: 8,
+        filename: `ValfTakip_Rapor_${todayISO()}.pdf`,
+        image: { type: "jpeg", quality: 0.98 },
+        html2canvas: { scale: 2, useCORS: true },
+        jsPDF: { unit: "mm", format: "a4", orientation: "portrait" }
+      };
+      showToast("PDF hazırlanıyor...", "info");
+      window.html2pdf().set(opt).from(el).save();
+    });
+
+    document.getElementById("btn-print-report").addEventListener("click", () => {
+      if (!document.getElementById("report-target").value) {
+        showToast("Önce bir test kaydı veya valf seçin.", "error");
+        return;
+      }
+      window.print();
+    });
+  </script>
+</body>
+</html>
+```
