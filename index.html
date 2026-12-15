@@ -1453,8 +1453,129 @@
     });
     document.getElementById("btn-print-report").addEventListener("click", () => window.print());
 
-    // Bulk Import
-    document.getElementById("btn-import-modal").addEventListener("click", () => document.getElementById("modal-import").classList.remove("hidden"));
+    // Bulk Import (PDF.js ile PDF Raporlarını Oku ve Aktar)
+    document.getElementById("btn-import-modal").addEventListener("click", () => {
+      document.getElementById("import-status").classList.add("hidden");
+      document.getElementById("modal-import").classList.remove("hidden");
+    });
+
+    document.getElementById("btn-import-pdf").addEventListener("click", async () => {
+      const statusBox = document.getElementById("import-status");
+      statusBox.classList.remove("hidden");
+
+      if (!currentUser) {
+        statusBox.className = "rounded-xl p-3 text-xs font-semibold bg-red-950/80 text-red-200 border border-red-500/40";
+        statusBox.textContent = "Önce giriş yapmalısınız.";
+        return;
+      }
+
+      const fileInput = document.getElementById("import-pdf-files");
+      const files = Array.from(fileInput.files || []);
+      if (!files.length) {
+        statusBox.className = "rounded-xl p-3 text-xs font-semibold bg-amber-950/80 text-amber-200 border border-amber-500/40";
+        statusBox.textContent = "Lütfen önce en az bir PDF dosyası seçin.";
+        return;
+      }
+
+      if (!window.pdfjsLib) {
+        statusBox.className = "rounded-xl p-3 text-xs font-semibold bg-red-950/80 text-red-200 border border-red-500/40";
+        statusBox.textContent = "PDF.js kütüphanesi yüklenemedi. Sayfayı yenileyip tekrar deneyin.";
+        return;
+      }
+
+      statusBox.className = "rounded-xl p-3 text-xs font-semibold bg-sky-950/80 text-sky-200 border border-sky-500/40";
+      statusBox.textContent = `${files.length} PDF dosyası okunuyor...`;
+
+      let importedCount = 0;
+
+      for (const file of files) {
+        try {
+          const buffer = await file.arrayBuffer();
+          const pdf = await window.pdfjsLib.getDocument({ data: buffer }).promise;
+          let fullText = "";
+
+          for (let p = 1; p <= pdf.numPages; p++) {
+            const page = await pdf.getPage(p);
+            const textContent = await page.getTextContent();
+            fullText += textContent.items.map(item => item.str).join(" ") + "\n";
+          }
+
+          const cleanName = file.name.replace(/\.pdf$/i, "");
+          const tagMatch = fullText.match(/(?:Tag(?:\s*No)?|PSV|SV|PRV)[:\s#-]*([A-Z0-9_-]{3,20})/i);
+          const serialMatch = fullText.match(/(?:Seri(?:\s*No)?|Serial(?:\s*No)?|S\/N)[:\s#-]*([A-Z0-9_-]{3,25})/i);
+          const setPMatch = fullText.match(/(?:Set\s*(?:Bas[ıi]nc[ıi]|Pressure)|P_?set)[:\s]*([0-9]+(?:[.,][0-9]+)?)\s*bar/i);
+          const openPMatch = fullText.match(/(?:A[çc]ma\s*(?:Bas[ıi]nc[ıi]|Pressure)|Opening)[:\s]*([0-9]+(?:[.,][0-9]+)?)\s*bar/i);
+
+          const tagNo = tagMatch ? tagMatch[1].trim() : cleanName.slice(0, 24);
+          const serialNo = serialMatch ? serialMatch[1].trim() : cleanName;
+          const setPressure = setPMatch ? parseFloat(setPMatch[1].replace(",", ".")) : 0;
+          const openingPressure = openPMatch ? parseFloat(openPMatch[1].replace(",", ".")) : setPressure;
+
+          const existingValve = valves.find(v =>
+            (v.tagNo && v.tagNo.toLowerCase() === tagNo.toLowerCase()) ||
+            (v.serialNo && v.serialNo.toLowerCase() === serialNo.toLowerCase())
+          );
+
+          let valveId = existingValve ? existingValve.id : null;
+          if (!existingValve) {
+            const vRef = await addDoc(valvesCol, {
+              customerId: null,
+              customerName: "",
+              tagNo,
+              serialNo,
+              brandModel: "",
+              location: "PDF Aktarım",
+              setPressure,
+              seatDiameter: null,
+              connectionSize: "",
+              status: "Uygun",
+              priority: "Normal",
+              lastTestDate: todayISO(),
+              nextTestDate: "",
+              notes: `PDF dosyasından aktarıldı: ${file.name}`,
+              createdAt: serverTimestamp(),
+              updatedAt: serverTimestamp()
+            });
+            valveId = vRef.id;
+          } else {
+            await updateDoc(doc(db, "valves", valveId), {
+              lastTestDate: todayISO(),
+              updatedAt: serverTimestamp()
+            });
+          }
+
+          await addDoc(testsCol, {
+            customerId: existingValve?.customerId || null,
+            customerName: existingValve?.customerName || "",
+            valveId,
+            valveTag: tagNo,
+            valveLocation: existingValve?.location || "PDF Aktarım",
+            valveSetPressure: setPressure,
+            environment: "Saha",
+            date: todayISO(),
+            technician: getCurrentTechName(),
+            technicianUid: currentUser.uid,
+            linePressure: null,
+            appliedForce: null,
+            openingPressure,
+            closingPressure: null,
+            deviationPct: setPressure ? ((openingPressure - setPressure) / setPressure) * 100 : null,
+            seatOperation: "Sızdırmazlık Uygun",
+            result: "Geçti",
+            notes: `Kaynak PDF: ${file.name}`,
+            createdAt: serverTimestamp()
+          });
+
+          importedCount++;
+        } catch (err) {
+          console.error("PDF okuma hatası:", file.name, err);
+        }
+      }
+
+      statusBox.className = "rounded-xl p-3 text-xs font-semibold bg-emerald-950/80 text-emerald-200 border border-emerald-500/40";
+      statusBox.textContent = `${importedCount} / ${files.length} PDF dosyası işlendi ve aktarıldı.`;
+      showToast(`${importedCount} PDF kaydı aktarıldı.`);
+    });
   </script>
 
   <!-- Modülden bağımsız garantili Giriş Butonu ve Modal Kapatma Bağlantısı -->
