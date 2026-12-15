@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="tr" class="dark">
 <head>
-<link rel="manifest" href="manifest.json">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="manifest" href="manifest.json">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>ValfTakip - Emniyet Valfi Test ve Kalibrasyon Yönetimi</title>
@@ -563,7 +563,6 @@
           <label class="block text-xs font-semibold text-slate-300 mb-1">Notlar</label>
           <textarea id="v-notes" rows="2" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm"></textarea>
         </div>
-        <!-- Teknisyen düzenleme gerekçesi -->
         <div id="v-edit-reason-box" class="hidden">
           <label class="block text-xs font-semibold text-amber-300 mb-1">Düzenleme Talebi Gerekçesi *</label>
           <input id="v-edit-reason" type="text" placeholder="Neden değişiklik talep ediyorsunuz?" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-amber-500/40 text-white text-sm" />
@@ -873,7 +872,68 @@
     document.querySelectorAll(".nav-btn").forEach(btn => {
       btn.addEventListener("click", () => {
         document.querySelectorAll(".tab-panel").forEach(p => p.classList.add("hidden"));
-        document.getElementById(`tab-${btn.dataset.tab}`).classList.remove("hidden"); document.querySelectorAll(".nav-btn").forEach(b => b.className = "nav-btn flex flex-col items-center justify-center py-2 rounded-xl text-slate-400 hover:text-slate-200 transition"); btn.className = "nav-btn flex flex-col items-center justify-center py-2 rounded-xl text-orange-400 bg-orange-500/10 transition"; if (btn.dataset.tab === "rapor") populateReportSelector(); window.scrollTo({ top: 0, behavior: "smooth" }); }); });  document.querySelectorAll(".close-modal").forEach(btn => { btn.addEventListener("click", () => document.getElementById(btn.dataset.close).classList.add("hidden")); });  document.getElementById("btn-confirm-cancel").addEventListener("click", () => { document.getElementById("modal-confirm").classList.add("hidden"); pendingConfirmAction = null; }); document.getElementById("btn-confirm-ok").addEventListener("click", async () => { document.getElementById("modal-confirm").classList.add("hidden"); if (pendingConfirmAction) { await pendingConfirmAction(); pendingConfirmAction = null; } });  // Firestore Sync onSnapshot(query(customersCol, orderBy("name", "asc")), (snap) => { customers = snap.docs.map(d => ({ id: d.id, ...d.data() })); renderCustomerDropdowns(); renderCustomerList(); if (portalCustomerId) { const c = customers.find(x => x.id === portalCustomerId); document.getElementById("portal-customer-title").textContent = c ? c.name : "Müşteri Bulunamadı"; } });  onSnapshot(query(valvesCol, orderBy("tagNo", "asc")), (snap) => { valves = snap.docs.map(d => ({ id: d.id, ...d.data() })); renderValves(); populateTestValveDropdown(); populateReportSelector(); });  onSnapshot(query(testsCol, orderBy("createdAt", "desc")), (snap) => { tests = snap.docs.map(d => ({ id: d.id, ...d.data() })); renderTests(); populateReportSelector(); });  onSnapshot(query(approvalsCol, orderBy("createdAt", "desc")), (snap) => { approvals = snap.docs.map(d => ({ id: d.id, ...d.data() })); renderApprovals(); });  // Approvals (Yönetici Onay Sistemi) document.getElementById("btn-approvals-modal").addEventListener("click", () => { renderApprovals(); document.getElementById("modal-approvals").classList.remove("hidden"); });  function openDeleteRequestModal(type, targetId, label) { document.getElementById("del-req-type").value = type; document.getElementById("del-req-id").value = targetId; document.getElementById("del-req-label").value = label; document.getElementById("del-req-reason").value = ""; document.getElementById("del-req-info").textContent = `"${label}" kaydının silinmesi için yöneticiye talep gönderilecektir.`;
+        document.getElementById(`tab-${btn.dataset.tab}`).classList.remove("hidden");
+        document.querySelectorAll(".nav-btn").forEach(b => b.className = "nav-btn flex flex-col items-center justify-center py-2 rounded-xl text-slate-400 hover:text-slate-200 transition");
+        btn.className = "nav-btn flex flex-col items-center justify-center py-2 rounded-xl text-orange-400 bg-orange-500/10 transition";
+        if (btn.dataset.tab === "rapor") populateReportSelector();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    });
+
+    document.querySelectorAll(".close-modal").forEach(btn => {
+      btn.addEventListener("click", () => document.getElementById(btn.dataset.close).classList.add("hidden"));
+    });
+
+    document.getElementById("btn-confirm-cancel").addEventListener("click", () => {
+      document.getElementById("modal-confirm").classList.add("hidden");
+      pendingConfirmAction = null;
+    });
+    document.getElementById("btn-confirm-ok").addEventListener("click", async () => {
+      document.getElementById("modal-confirm").classList.add("hidden");
+      if (pendingConfirmAction) { await pendingConfirmAction(); pendingConfirmAction = null; }
+    });
+
+    // Firestore Sync
+    onSnapshot(query(customersCol, orderBy("name", "asc")), (snap) => {
+      customers = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      renderCustomerDropdowns();
+      renderCustomerList();
+      if (portalCustomerId) {
+        const c = customers.find(x => x.id === portalCustomerId);
+        document.getElementById("portal-customer-title").textContent = c ? c.name : "Müşteri Bulunamadı";
+      }
+    });
+
+    onSnapshot(query(valvesCol, orderBy("tagNo", "asc")), (snap) => {
+      valves = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      renderValves();
+      populateTestValveDropdown();
+      populateReportSelector();
+    });
+
+    onSnapshot(query(testsCol, orderBy("createdAt", "desc")), (snap) => {
+      tests = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      renderTests();
+      populateReportSelector();
+    });
+
+    onSnapshot(query(approvalsCol, orderBy("createdAt", "desc")), (snap) => {
+      approvals = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      renderApprovals();
+    });
+
+    // Approvals (Yönetici Onay Sistemi)
+    document.getElementById("btn-approvals-modal").addEventListener("click", () => {
+      renderApprovals();
+      document.getElementById("modal-approvals").classList.remove("hidden");
+    });
+
+    function openDeleteRequestModal(type, targetId, label) {
+      document.getElementById("del-req-type").value = type;
+      document.getElementById("del-req-id").value = targetId;
+      document.getElementById("del-req-label").value = label;
+      document.getElementById("del-req-reason").value = "";
+      document.getElementById("del-req-info").textContent = `"${label}" kaydının silinmesi için yöneticiye talep gönderilecektir.`;
       document.getElementById("modal-delete-request").classList.remove("hidden");
     }
 
@@ -928,7 +988,8 @@
         return `
           <div class="bg-slate-900/70 border border-slate-700 rounded-xl p-3.5 space-y-2 text-xs">
             <div class="flex items-center justify-between gap-2">
-              <span class="font-bold text-orange-400">${typeLabel}: ${escapeHtml(a.targetLabel)}</span>${statusBadge}
+              <span class="font-bold text-orange-400">${typeLabel}: ${escapeHtml(a.targetLabel)}</span>
+              ${statusBadge}
             </div>
             <p class="text-slate-300"><b>Talep Eden:</b> ${escapeHtml(a.requestedBy)} (${escapeHtml(a.requestedByEmail || "")})</p>
             <p class="text-slate-300"><b>Gerekçe:</b> ${escapeHtml(a.reason || "Belirtilmedi")}</p>
@@ -1056,7 +1117,7 @@
               <div>
                 <div class="flex items-center gap-2 flex-wrap">
                   <h3 class="text-base font-extrabold text-white">${escapeHtml(v.tagNo)}</h3>
-                  ${getPriorityBadge(v.priority)}${getDueBadge(v.nextTestDate)}
+                  ${getPriorityBadge(v.priority)} ${getDueBadge(v.nextTestDate)}
                 </div>
                 <p class="text-xs text-slate-400 mt-1">${cName ? `<span class="text-sky-400 font-semibold">${escapeHtml(cName)}</span> • ` : ""}${escapeHtml(v.location || "Lokasyon yok")}</p>
               </div>
@@ -1070,10 +1131,8 @@
           </div>
           <div class="flex items-center gap-2 pt-2 border-t border-slate-700/60">
             <button type="button" class="valve-open-detail flex-1 py-2 rounded-xl bg-slate-700/70 hover:bg-slate-700 text-slate-100 text-xs font-semibold" data-id="${v.id}">Detay / Geçmiş</button>
-            <!-- Yönetici Butonları -->
             <button type="button" class="admin-only super-admin-only valve-edit px-3 py-2 rounded-xl bg-slate-700/70 text-orange-400 text-xs font-semibold" data-id="${v.id}">Düzenle</button>
             <button type="button" class="admin-only super-admin-only valve-delete px-3 py-2 rounded-xl bg-red-500/10 text-red-400 text-xs font-semibold" data-id="${v.id}">Sil</button>
-            <!-- Teknisyen Talep Butonları -->
             <button type="button" class="admin-only tech-only valve-req-edit px-2.5 py-2 rounded-xl bg-amber-500/15 text-amber-300 text-xs font-semibold" data-id="${v.id}">Düzenleme Talebi</button>
             <button type="button" class="admin-only tech-only valve-req-delete px-2.5 py-2 rounded-xl bg-red-500/10 text-red-300 text-xs font-semibold" data-id="${v.id}" data-label="${escapeHtml(v.tagNo)}">Silme Talebi</button>
           </div>
@@ -1119,7 +1178,318 @@
         const v = valves.find(x => x.id === valveId);
         if (!v) return;
         const isTechReq = !isAdmin();
-        document.getElementById("modal-valve-title").textContent = isTechReq ? `Düzenleme Talebi: ${v.tagNo}` : `Valf Düzenle: ${v.tagNo}`; document.getElementById("valve-id").value = v.id; document.getElementById("v-customer").value = v.customerId \vert{}\vert{} ""; document.getElementById("v-tag").value = v.tagNo \vert{}\vert{} ""; document.getElementById("v-serial").value = v.serialNo \vert{}\vert{} ""; document.getElementById("v-brand").value = v.brandModel \vert{}\vert{} ""; document.getElementById("v-location").value = v.location \vert{}\vert{} ""; document.getElementById("v-setp").value = v.setPressure ?? ""; document.getElementById("v-seat").value = v.seatDiameter ?? ""; document.getElementById("v-conn").value = v.connectionSize \vert{}\vert{} ""; document.getElementById("v-status").value = v.status \vert{}\vert{} "Uygun"; document.getElementById("v-priority").value = v.priority \vert{}\vert{} "Normal"; document.getElementById("v-next-date").value = v.nextTestDate \vert{}\vert{} ""; document.getElementById("v-notes").value = v.notes \vert{}\vert{} "";  if (isTechReq) { reasonBox.classList.remove("hidden"); reasonInput.required = true; submitBtn.textContent = "Onaya Gönder"; } else { reasonBox.classList.add("hidden"); reasonInput.required = false; submitBtn.textContent = "Kaydet"; } } else { document.getElementById("modal-valve-title").textContent = "Yeni Valf Ekle"; reasonBox.classList.add("hidden"); reasonInput.required = false; submitBtn.textContent = "Kaydet"; } document.getElementById("modal-valve").classList.remove("hidden"); }  document.getElementById("btn-add-valve").addEventListener("click", () => openValveForm(null));  document.getElementById("form-valve").addEventListener("submit", async (e) => { e.preventDefault(); if (!currentUser) return showToast("Lütfen önce giriş yapın.", "error"); const id = document.getElementById("valve-id").value; const cid = document.getElementById("v-customer").value; const payload = { customerId: cid \vert{}\vert{} null, customerName: cid ? getCustomerNameById(cid) : "", tagNo: document.getElementById("v-tag").value.trim(), serialNo: document.getElementById("v-serial").value.trim(), brandModel: document.getElementById("v-brand").value.trim(), location: document.getElementById("v-location").value.trim(), setPressure: parseFloat(document.getElementById("v-setp").value) \vert{}\vert{} 0, seatDiameter: document.getElementById("v-seat").value ? parseFloat(document.getElementById("v-seat").value) : null, connectionSize: document.getElementById("v-conn").value.trim(), status: document.getElementById("v-status").value, priority: document.getElementById("v-priority").value, nextTestDate: document.getElementById("v-next-date").value \vert{}\vert{} "", notes: document.getElementById("v-notes").value.trim() }; try { if (id) { if (isAdmin()) { await updateDoc(doc(db, "valves", id), { ...payload, updatedAt: serverTimestamp() }); showToast("Valf güncellendi."); } else { await addDoc(approvalsCol, { type: "valve_edit", targetId: id, targetLabel: payload.tagNo, reason: document.getElementById("v-edit-reason").value.trim(), proposedData: payload, requestedBy: getCurrentTechName(), requestedByEmail: currentUser.email, status: "pending", createdAt: serverTimestamp() }); showToast("Düzenleme talebi yönetici onayına gönderildi."); } } else { await addDoc(valvesCol, { ...payload, createdAt: serverTimestamp(), updatedAt: serverTimestamp() }); showToast("Valf eklendi."); } document.getElementById("modal-valve").classList.add("hidden"); } catch { showToast("Yetki hatası.", "error"); } });  function openValveDetail(valveId) { const v = valves.find(x => x.id === valveId); if (!v) return; const vTests = tests.filter(t => t.valveId === valveId); document.getElementById("detail-valve-title").textContent = `${v.tagNo} — Teknik Detay`;
+        document.getElementById("modal-valve-title").textContent = isTechReq ? `Düzenleme Talebi: ${v.tagNo}` : `Valf Düzenle: ${v.tagNo}`;
+        document.getElementById("valve-id").value = v.id;
+        document.getElementById("v-customer").value = v.customerId || "";
+        document.getElementById("v-tag").value = v.tagNo || "";
+        document.getElementById("v-serial").value = v.serialNo || "";
+        document.getElementById("v-brand").value = v.brandModel || "";
+        document.getElementById("v-location").value = v.location || "";
+        document.getElementById("v-setp").value = v.setPressure ?? "";
+        document.getElementById("v-seat").value = v.seatDiameter ?? "";
+        document.getElementById("v-conn").value = v.connectionSize || "";
+        document.getElementById("v-status").value = v.status || "Uygun";
+        document.getElementById("v-priority").value = v.priority || "Normal";
+        document.getElementById("v-next-date").value = v.nextTestDate || "";
+        document.getElementById("v-notes").value = v.notes || "";
+
+        if (isTechReq) {
+          reasonBox.classList.remove("hidden");
+          reasonInput.required = true;
+          submitBtn.textContent = "Onaya Gönder";
+        } else {
+          reasonBox.classList.add("hidden");
+          reasonInput.required = false;
+          submitBtn.textContent = "Kaydet";
+        }
+      } else {
+        document.getElementById("modal-valve-title").textContent = "Yeni Valf Ekle";
+        reasonBox.classList.add("hidden");
+        reasonInput.required = false;
+        submitBtn.textContent = "Kaydet";
+      }
+      document.getElementById("modal-valve").classList.remove("hidden");
+    }
+
+    document.getElementById("btn-add-valve").addEventListener("click", () => openValveForm(null));
+
+    document.getElementById("form-valve").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!currentUser) return showToast("Lütfen önce giriş yapın.", "error");
+      const id = document.getElementById("valve-id").value;
+      const cid = document.getElementById("v-customer").value;
+      const payload = {
+        customerId: cid || null,
+        customerName: cid ? getCustomerNameById(cid) : "",
+        tagNo: document.getElementById("v-tag").value.trim(),
+        serialNo: document.getElementById("v-serial").value.trim(),
+        brandModel: document.getElementById("v-brand").value.trim(),
+        location: document.getElementById("v-location").value.trim(),
+        setPressure: parseFloat(document.getElementById("v-setp").value) || 0,
+        seatDiameter: document.getElementById("v-seat").value ? parseFloat(document.getElementById("v-seat").value) : null,
+        connectionSize: document.getElementById("v-conn").value.trim(),
+        status: document.getElementById("v-status").value,
+        priority: document.getElementById("v-priority").value,
+        nextTestDate: document.getElementById("v-next-date").value || "",
+        notes: document.getElementById("v-notes").value.trim()
+      };
+      try {
+        if (id) {
+          if (isAdmin()) {
+            await updateDoc(doc(db, "valves", id), { ...payload, updatedAt: serverTimestamp() });
+            showToast("Valf güncellendi.");
+          } else {
+            await addDoc(approvalsCol, {
+              type: "valve_edit",
+              targetId: id,
+              targetLabel: payload.tagNo,
+              reason: document.getElementById("v-edit-reason").value.trim(),
+              proposedData: payload,
+              requestedBy: getCurrentTechName(),
+              requestedByEmail: currentUser.email,
+              status: "pending",
+              createdAt: serverTimestamp()
+            });
+            showToast("Düzenleme talebi yönetici onayına gönderildi.");
+          }
+        } else {
+          await addDoc(valvesCol, { ...payload, createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
+          showToast("Valf eklendi.");
+        }
+        document.getElementById("modal-valve").classList.add("hidden");
+      } catch { showToast("Yetki hatası.", "error"); }
+    });
+
+    function openValveDetail(valveId) {
+      const v = valves.find(x => x.id === valveId);
+      if (!v) return;
+      const vTests = tests.filter(t => t.valveId === valveId);
+      document.getElementById("detail-valve-title").textContent = `${v.tagNo} — Teknik Detay`;
       document.getElementById("detail-valve-body").innerHTML = `
         <div class="bg-slate-900/70 border border-slate-700 rounded-xl p-3.5 text-xs space-y-2">
-          <div class="flex justify-between">${getPriority
+          <div class="flex justify-between">${getPriorityBadge(v.priority)} ${getStatusBadge(v.status)}</div>
+          <p><b>Seri No:</b> ${escapeHtml(v.serialNo || "—")} | <b>Lokasyon:</b> ${escapeHtml(v.location || "—")}</p>
+          <p><b>Set Basıncı:</b> ${v.setPressure ?? "—"} bar | <b>Sonraki Bakım:</b> ${v.nextTestDate || "—"}</p>
+        </div>
+        <div class="space-y-2">
+          <h4 class="text-xs font-bold text-slate-400">Test Geçmişi (${vTests.length})</h4>
+          ${vTests.length ? vTests.map(t => `<div class="bg-slate-900/70 border border-slate-700 rounded-xl p-3 text-xs"><div class="flex justify-between font-bold"><span>${t.date} • ${t.environment}</span><span class="${t.result === "Geçti" ? "text-emerald-400" : "text-red-400"}">${t.result}</span></div><p class="text-slate-300 mt-1">Açma: ${t.openingPressure} bar • Teknisyen: ${escapeHtml(t.technician)}</p></div>`).join("") : `<p class="text-xs text-slate-500">Test kaydı yok.</p>`}
+        </div>`;
+      document.getElementById("modal-valve-detail").classList.remove("hidden");
+    }
+
+    // Tests
+    function populateTestValveDropdown() {
+      const sel = document.getElementById("t-valve");
+      sel.innerHTML = `<option value="">Valf seçiniz...</option>` + valves.map(v => `<option value="${v.id}">${escapeHtml(v.tagNo)} — ${escapeHtml(v.location)} (${v.setPressure} bar)</option>`).join("");
+    }
+
+    document.getElementById("btn-add-test").addEventListener("click", () => {
+      if (!currentUser) return showToast("Lütfen önce giriş yapın.", "error");
+      if (!valves.length) return showToast("Önce en az bir valf ekleyin.", "error");
+      document.getElementById("form-test").reset();
+      document.getElementById("t-date").value = todayISO();
+      document.getElementById("t-tech").value = getCurrentTechName();
+      document.getElementById("modal-test").classList.remove("hidden");
+    });
+
+    document.getElementById("form-test").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!currentUser) return showToast("Lütfen önce giriş yapın.", "error");
+      const v = valves.find(x => x.id === document.getElementById("t-valve").value);
+      if (!v) return;
+      const openP = parseFloat(document.getElementById("t-openp").value);
+      const devPct = v.setPressure ? ((openP - v.setPressure) / v.setPressure) * 100 : null;
+      const dateStr = document.getElementById("t-date").value;
+      const resultStr = document.getElementById("t-result").value;
+
+      try {
+        await addDoc(testsCol, {
+          customerId: v.customerId || null,
+          customerName: v.customerName || getCustomerNameById(v.customerId) || "",
+          valveId: v.id,
+          valveTag: v.tagNo,
+          valveLocation: v.location || "",
+          valveSetPressure: v.setPressure || 0,
+          environment: document.getElementById("t-env").value,
+          date: dateStr,
+          technician: getCurrentTechName(),
+          technicianUid: currentUser.uid,
+          linePressure: document.getElementById("t-linep").value ? parseFloat(document.getElementById("t-linep").value) : null,
+          appliedForce: document.getElementById("t-force").value ? parseFloat(document.getElementById("t-force").value) : null,
+          openingPressure: openP,
+          closingPressure: document.getElementById("t-closep").value ? parseFloat(document.getElementById("t-closep").value) : null,
+          deviationPct: devPct,
+          seatOperation: document.getElementById("t-seat-op").value,
+          result: resultStr,
+          notes: document.getElementById("t-notes").value.trim(),
+          createdAt: serverTimestamp()
+        });
+        await updateDoc(doc(db, "valves", v.id), {
+          lastTestDate: dateStr,
+          status: resultStr === "Geçti" ? "Uygun" : "Bakım Gerekli",
+          updatedAt: serverTimestamp()
+        });
+        document.getElementById("modal-test").classList.add("hidden");
+        showToast("Test kaydedildi.");
+      } catch { showToast("Yetki hatası.", "error"); }
+    });
+
+    function renderTests() {
+      const filtered = getVisibleTests().filter(t => (activeTestFilter === "ALL" || t.environment === activeTestFilter) && (activeTestCustomerFilter === "ALL" || t.customerId === activeTestCustomerFilter));
+      const container = document.getElementById("test-list");
+      if (!filtered.length) return container.innerHTML = `<div class="bg-slate-800/60 border border-dashed border-slate-700 rounded-2xl p-8 text-center text-slate-400 text-sm">Test kaydı bulunmuyor.</div>`;
+
+      container.innerHTML = filtered.map(t => `
+        <div class="bg-slate-800 border border-slate-700/80 rounded-2xl p-4 space-y-2">
+          <div class="flex justify-between items-start">
+            <div>
+              <span class="text-base font-extrabold text-white">${escapeHtml(t.valveTag)}</span>
+              <span class="ml-2 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-sky-500/15 text-sky-400">${escapeHtml(t.environment)}</span>
+              <p class="text-xs text-slate-400 mt-0.5">${escapeHtml(t.date)} • ${escapeHtml(t.technician)}</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-full text-xs font-bold ${t.result === "Geçti" ? "bg-emerald-500/15 text-emerald-400" : "bg-red-500/15 text-red-400"}">${escapeHtml(t.result)}</span>
+          </div>
+          <p class="text-xs text-slate-300">Açma: <b class="text-orange-400">${t.openingPressure} bar</b> | İşlem: ${escapeHtml(t.seatOperation)}</p>
+          <div class="admin-only flex justify-end gap-2">
+            <button type="button" class="super-admin-only test-delete text-xs text-red-400 px-2.5 py-1 rounded-lg bg-red-500/10" data-id="${t.id}">Sil</button>
+            <button type="button" class="tech-only test-req-delete text-xs text-amber-300 px-2.5 py-1 rounded-lg bg-amber-500/15" data-id="${t.id}" data-label="${escapeHtml(t.valveTag)} (${escapeHtml(t.date)})">Silme Talebi</button>
+          </div>
+        </div>`).join("");
+
+      container.querySelectorAll(".test-delete").forEach(b => b.addEventListener("click", () => {
+        openConfirm("Bu test kaydını silmek istiyor musunuz?", async () => {
+          await deleteDoc(doc(db, "tests", b.dataset.id));
+          showToast("Test kaydı silindi.");
+        });
+      }));
+      container.querySelectorAll(".test-req-delete").forEach(b => b.addEventListener("click", () => {
+        openDeleteRequestModal("test_delete", b.dataset.id, b.dataset.label);
+      }));
+    }
+
+    document.querySelectorAll(".test-filter-pill").forEach(pill => pill.addEventListener("click", () => {
+      activeTestFilter = pill.dataset.testFilter;
+      document.querySelectorAll(".test-filter-pill").forEach(p => p.className = "test-filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700 shrink-0");
+      pill.className = "test-filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-orange-500 text-white shrink-0";
+      renderTests();
+    }));
+
+    // Calculators
+    function calcPreVenTest() {
+      const d = parseFloat(document.getElementById("calc-d").value);
+      const pHat = parseFloat(document.getElementById("calc-phat").value);
+      const fVal = parseFloat(document.getElementById("calc-f").value);
+      if (!isNaN(d) && d > 0) {
+        const a = Math.PI * Math.pow(d / 2, 2);
+        document.getElementById("res-area-mm2").textContent = `${a.toFixed(2)} mm²`;
+        document.getElementById("res-area-cm2").textContent = `${(a / 100).toFixed(2)} cm²`;
+        document.getElementById("res-pset").textContent = (!isNaN(pHat) && !isNaN(fVal)) ? `${(pHat + ((calcForceUnit === "kgf" ? fVal * 9.80665 : fVal) / a) * 10).toFixed(2)} bar` : "— bar";
+      }
+    }
+    ["calc-d", "calc-phat", "calc-f"].forEach(id => document.getElementById(id).addEventListener("input", calcPreVenTest));
+    document.getElementById("unit-n").addEventListener("click", () => { calcForceUnit = "N"; calcPreVenTest(); });
+    document.getElementById("unit-kgf").addEventListener("click", () => { calcForceUnit = "kgf"; calcPreVenTest(); });
+
+    function calcTolerance() {
+      const s = parseFloat(document.getElementById("tol-set").value), m = parseFloat(document.getElementById("tol-meas").value);
+      if (isNaN(s) || s <= 0) return;
+      document.getElementById("tol-min").textContent = `${(s * 0.97).toFixed(2)} bar`;
+      document.getElementById("tol-max").textContent = `${(s * 1.03).toFixed(2)} bar`;
+      if (!isNaN(m)) {
+        const pct = ((m - s) / s) * 100;
+        document.getElementById("tol-diff").textContent = `${pct > 0 ? "+" : ""}${pct.toFixed(2)}%`;
+        const b = document.getElementById("tol-banner");
+        b.classList.remove("hidden");
+        b.className = "rounded-xl p-3 text-center font-bold text-sm " + (Math.abs(pct) <= 3 ? "bg-emerald-500/15 text-emerald-400" : "bg-red-500/15 text-red-400");
+        b.textContent = Math.abs(pct) <= 3 ? "✓ UYGUN (±%3)" : "✕ TOLERANS DIŞI";
+      }
+    }
+    document.getElementById("tol-set").addEventListener("input", calcTolerance);
+    document.getElementById("tol-meas").addEventListener("input", calcTolerance);
+
+    ["conv-bar", "conv-psi", "conv-mpa", "conv-kgcm2"].forEach(id => {
+      document.getElementById(id).addEventListener("input", e => {
+        const v = parseFloat(e.target.value);
+        if (isNaN(v)) return;
+        let bar = v;
+        if (id === "conv-psi") bar = v / 14.5037738;
+        if (id === "conv-mpa") bar = v * 10;
+        if (id === "conv-kgcm2") bar = v / 1.0197162;
+        if (id !== "conv-bar") document.getElementById("conv-bar").value = bar.toFixed(4);
+        if (id !== "conv-psi") document.getElementById("conv-psi").value = (bar * 14.5037738).toFixed(3);
+        if (id !== "conv-mpa") document.getElementById("conv-mpa").value = (bar / 10).toFixed(4);
+        if (id !== "conv-kgcm2") document.getElementById("conv-kgcm2").value = (bar * 1.0197162).toFixed(4);
+      });
+    });
+
+    // Reports
+    function populateReportSelector() {
+      const mode = document.getElementById("report-mode").value;
+      const sel = document.getElementById("report-target");
+      sel.innerHTML = `<option value="">Seçiniz...</option>` + (mode === "test"
+        ? getVisibleTests().map(t => `<option value="${t.id}">${t.date} — ${escapeHtml(t.valveTag)} (${t.result})</option>`).join("")
+        : getVisibleValves().map(v => `<option value="${v.id}">${escapeHtml(v.tagNo)} — ${escapeHtml(v.location)}</option>`).join(""));
+    }
+    document.getElementById("report-mode").addEventListener("change", populateReportSelector);
+    document.getElementById("report-target").addEventListener("change", () => {
+      const id = document.getElementById("report-target").value;
+      const mode = document.getElementById("report-mode").value;
+      const box = document.getElementById("report-content");
+      if (!id) return;
+      if (mode === "test") {
+        const t = tests.find(x => x.id === id);
+        if (!t) return;
+        box.innerHTML = `<div class="text-left space-y-4"><h2 class="text-lg font-extrabold border-b-2 border-slate-900 pb-2">EMNİYET VALFİ TEST RAPORU</h2><p class="text-xs"><b>Tag:</b> ${escapeHtml(t.valveTag)} | <b>Tarih:</b> ${t.date} | <b>Teknisyen:</b> ${escapeHtml(t.technician)}</p><p class="text-xs"><b>Açma Basıncı:</b> ${t.openingPressure} bar | <b>Sonuç:</b> ${t.result}</p></div>`;
+      } else {
+        const v = valves.find(x => x.id === id);
+        if (!v) return;
+        box.innerHTML = `<div class="text-left space-y-4"><h2 class="text-lg font-extrabold border-b-2 border-slate-900 pb-2">VALF GEÇMİŞ RAPORU: ${escapeHtml(v.tagNo)}</h2><p class="text-xs"><b>Seri No:</b> ${escapeHtml(v.serialNo)} | <b>Set Basıncı:</b> ${v.setPressure} bar</p></div>`;
+      }
+    });
+
+    document.getElementById("btn-download-pdf").addEventListener("click", () => {
+      if (window.html2pdf) window.html2pdf().from(document.getElementById("print-area")).save(`ValfTakip_${todayISO()}.pdf`);
+    });
+    document.getElementById("btn-print-report").addEventListener("click", () => window.print());
+
+    // Bulk Import
+    document.getElementById("btn-import-modal").addEventListener("click", () => document.getElementById("modal-import").classList.remove("hidden"));
+  </script>
+
+  <!-- Modülden bağımsız garantili Giriş Butonu ve Modal Kapatma Bağlantısı -->
+  <script>
+    (function () {
+      function bindAuthModal() {
+        const btn = document.getElementById("btn-auth-action");
+        const modal = document.getElementById("modal-auth");
+        if (btn && modal) {
+          btn.onclick = function (e) {
+            if (!btn.textContent.includes("(Çıkış)")) {
+              e.preventDefault();
+              modal.classList.remove("hidden");
+            }
+          };
+        }
+
+        document.querySelectorAll(".close-modal").forEach((closeBtn) => {
+          closeBtn.onclick = function () {
+            const target = closeBtn.getAttribute("data-close");
+            if (target) {
+              const targetEl = document.getElementById(target);
+              if (targetEl) targetEl.classList.add("hidden");
+            }
+          };
+        });
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", bindAuthModal);
+      } else {
+        bindAuthModal();
+      }
+      window.addEventListener("load", bindAuthModal);
+    })();
+  </script>
+</body>
+</html>
