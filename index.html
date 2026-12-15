@@ -85,7 +85,6 @@
   <!-- ==================== TOP HEADER ==================== -->
   <header class="no-print sticky top-0 z-30 bg-slate-900/95 backdrop-blur-md border-b border-slate-800 px-4 py-3 shadow-lg">
     <div class="max-w-5xl mx-auto flex items-center justify-between gap-2">
-      <!-- Brand -->
       <div class="flex items-center gap-2.5 min-w-0">
         <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-orange-500 to-orange-600 flex items-center justify-center shadow-md shadow-orange-500/20 shrink-0">
           <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -98,7 +97,6 @@
         </div>
       </div>
 
-      <!-- Status, Approvals, Customers & Auth -->
       <div class="flex items-center gap-2 shrink-0">
         <button id="btn-approvals-modal" type="button" class="admin-only super-admin-only relative flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 transition active:scale-95">
           <span>Onaylar</span>
@@ -337,12 +335,13 @@
           <div>
             <label class="block text-xs font-semibold text-slate-300 mb-1">Rapor Türü</label>
             <select id="report-mode" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm focus:border-orange-500 focus:outline-none">
+              <option value="customer">Müşteri Bazlı PDF Raporu (Her Müşteriye Ayrı Dosya)</option>
               <option value="test">Tekil Test / Kalibrasyon Raporu</option>
               <option value="valve">Valf Geçmişi Özet Raporu</option>
             </select>
           </div>
           <div>
-            <label id="report-select-label" class="block text-xs font-semibold text-slate-300 mb-1">Test Kaydı Seçin</label>
+            <label id="report-select-label" class="block text-xs font-semibold text-slate-300 mb-1">Müşteri Seçin</label>
             <select id="report-target" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm focus:border-orange-500 focus:outline-none">
               <option value="">Seçiniz...</option>
             </select>
@@ -351,7 +350,7 @@
 
         <div class="flex flex-wrap gap-2.5 pt-1">
           <button id="btn-download-pdf" type="button" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-bold text-sm flex items-center justify-center gap-2 transition active:scale-95">
-            <span>PDF İndir</span>
+            <span>Müşteri PDF İndir</span>
           </button>
           <button id="btn-print-report" type="button" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-bold text-sm flex items-center justify-center gap-2 transition active:scale-95">
             <span>Yazdır / PDF Kaydet</span>
@@ -361,7 +360,7 @@
 
       <div id="print-area" class="bg-white text-slate-900 rounded-2xl shadow-xl p-5 sm:p-8 max-w-[210mm] mx-auto border border-slate-200">
         <div id="report-content" class="text-center py-12 text-slate-500 text-sm">
-          Rapor önizlemesi için yukarıdan bir test kaydı veya valf seçin.
+          Rapor önizlemesi için yukarıdan bir müşteri, test kaydı veya valf seçin.
         </div>
       </div>
     </section>
@@ -506,11 +505,11 @@
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-semibold text-slate-300 mb-1">Marka / Model</label>
-            <input id="v-brand" type="text" placeholder="Örn: Ari Armaturen 901 - 194" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm" />
+            <input id="v-brand" type="text" placeholder="Örn: Ari Armaturen 901-194" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm" />
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-300 mb-1">Lokasyon / Kazan *</label>
-            <input id="v-location" type="text" required placeholder="Örn: Heat Exchanger Steam Safety" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm" />
+            <input id="v-location" type="text" required placeholder="Örn: Heat Exchanger Steam Sefety" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm" />
           </div>
         </div>
         <div class="grid grid-cols-3 gap-2.5">
@@ -524,7 +523,7 @@
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-300 mb-1">Bağlantı / Size</label>
-            <input id="v-conn" type="text" placeholder="1E2" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm" />
+            <input id="v-conn" type="text" placeholder="1 E2" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm" />
           </div>
         </div>
         <div class="grid grid-cols-3 gap-2.5">
@@ -614,7 +613,7 @@
             <input id="t-linep" type="number" step="any" class="w-full px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 text-white text-sm" />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-300 mb-1">Uygulanan Kuvvet (N)</label>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Uygulanan Kuvvet / Pulling Force (N)</label>
             <input id="t-force" type="number" step="any" class="w-full px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 text-white text-sm" />
           </div>
         </div>
@@ -667,7 +666,7 @@
       </div>
       <div class="bg-slate-900/70 border border-sky-500/40 rounded-xl p-4 space-y-3">
         <h4 class="text-sm font-bold text-sky-400">EVT / PreVenTest PDF Raporu Oku</h4>
-        <p class="text-[11px] text-slate-400">Company name, Tag no., Serial no., Set/Test 1/Test 2/Average basınçları, Line pressure, Next Date Test ve Overall result otomatik işlenir.</p>
+        <p class="text-[11px] text-slate-400">Company name, Tag no., Serial no., Set/Test 1/Test 2/Test 3/Average basınçları, Pulling force (N), Line pressure, Next Date Test ve Overall result otomatik işlenir.</p>
         <input id="import-pdf-files" type="file" accept=".pdf,application/pdf" multiple class="w-full text-xs text-slate-300" />
         <button id="btn-import-pdf" type="button" class="w-full py-2.5 px-4 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-sm">PDF Raporlarını Oku ve Aktar</button>
       </div>
@@ -812,18 +811,26 @@
       return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
     }
 
+    function sanitizeFileNamePart(name) {
+      const cleaned = String(name || "Musteri")
+        .replace(/[\\/:*?"<>|]+/g, "_")
+        .replace(/\s+/g, "_")
+        .replace(/^_+|_+$/g, "");
+      return cleaned || "Musteri";
+    }
+
     function getStatusBadge(s) {
-      if (s === "Uygun") return `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">Uygun</span>`;
-      if (s === "Bakım Gerekli") return `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-red-500/15 text-red-400 border border-red-500/30">Bakım Gerekli</span>`;
-      return `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-400 border border-amber-500/30">Revizyonda</span>`;
+      if (s === "Uygun") return `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 shrink-0">Uygun</span>`;
+      if (s === "Bakım Gerekli") return `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-red-500/15 text-red-400 border border-red-500/30 shrink-0">Bakım Gerekli</span>`;
+      return `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-400 border border-amber-500/30 shrink-0">Revizyonda</span>`;
     }
 
     function getPriorityBadge(p) {
       const val = p || "Normal";
-      if (val === "Kritik") return `<span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-red-500/20 text-red-300 border border-red-500/40">KRİTİK</span>`;
-      if (val === "Yüksek") return `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-orange-500/20 text-orange-300 border border-orange-500/40">Yüksek</span>`;
-      if (val === "Düşük") return `<span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-slate-700 text-slate-300">Düşük</span>`;
-      return `<span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-sky-500/15 text-sky-300">Normal</span>`;
+      if (val === "Kritik") return `<span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-red-500/20 text-red-300 border border-red-500/40 shrink-0">KRİTİK</span>`;
+      if (val === "Yüksek") return `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-orange-500/20 text-orange-300 border border-orange-500/40 shrink-0">Yüksek</span>`;
+      if (val === "Düşük") return `<span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-slate-700 text-slate-300 shrink-0">Düşük</span>`;
+      return `<span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-sky-500/15 text-sky-300 shrink-0">Normal</span>`;
     }
 
     function getDueBadge(d) {
@@ -832,8 +839,8 @@
       const due = new Date(d);
       if (isNaN(due.getTime())) return "";
       const diff = Math.ceil((due - today) / 86400000);
-      if (diff < 0) return `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-red-600/25 text-red-300 border border-red-500/40">Süresi Doldu (${Math.abs(diff)}g)</span>`;
-      if (diff <= 30) return `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40">Yaklaşıyor (${diff}g)</span>`;
+      if (diff < 0) return `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-red-600/25 text-red-300 border border-red-500/40 shrink-0">Süresi Doldu (${Math.abs(diff)}g)</span>`;
+      if (diff <= 30) return `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40 shrink-0">Yaklaşıyor (${diff}g)</span>`;
       return "";
     }
 
@@ -881,6 +888,7 @@
       customers = snap.docs.map(d => ({ id: d.id, ...d.data() }));
       renderCustomerDropdowns();
       renderCustomerList();
+      populateReportSelector();
       if (portalCustomerId) {
         const c = customers.find(x => x.id === portalCustomerId);
         document.getElementById("portal-customer-title").textContent = c ? c.name : "Müşteri Bulunamadı";
@@ -1049,8 +1057,8 @@
         const shareUrl = `${baseUrl}?musteri=${c.id}`;
         return `
           <div class="bg-slate-900/70 border border-slate-700 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div><p class="text-sm font-bold text-white">${escapeHtml(c.name)}</p>${c.contact ? `<p class="text-[11px] text-slate-400">${escapeHtml(c.contact)}</p>` : ""}</div>
-            <div class="flex items-center gap-1.5">
+            <div class="min-w-0"><p class="text-sm font-bold text-white truncate">${escapeHtml(c.name)}</p>${c.contact ? `<p class="text-[11px] text-slate-400 truncate">${escapeHtml(c.contact)}</p>` : ""}</div>
+            <div class="flex items-center gap-1.5 shrink-0">
               <button type="button" class="copy-portal-link px-2.5 py-1.5 rounded-lg bg-sky-500/15 text-sky-300 border border-sky-500/30 text-xs font-semibold" data-url="${shareUrl}">Linki Kopyala</button>
               <button type="button" class="super-admin-only delete-customer px-2 py-1.5 rounded-lg bg-red-500/10 text-red-400 text-xs font-semibold" data-id="${c.id}">Sil</button>
             </div>
@@ -1094,15 +1102,15 @@
       container.innerHTML = filtered.map(v => {
         const cName = v.customerName || getCustomerNameById(v.customerId);
         return `
-        <div class="bg-slate-800 border border-slate-700/80 rounded-2xl p-4 shadow-sm flex flex-col justify-between gap-3">
-          <div class="cursor-pointer valve-open-detail" data-id="${v.id}">
+        <div class="bg-slate-800 border border-slate-700/80 rounded-2xl p-4 shadow-sm flex flex-col justify-between gap-3 min-w-0">
+          <div class="cursor-pointer valve-open-detail min-w-0" data-id="${v.id}">
             <div class="flex items-start justify-between gap-2">
-              <div>
+              <div class="min-w-0 flex-1">
                 <div class="flex items-center gap-2 flex-wrap">
-                  <h3 class="text-base font-extrabold text-white">${escapeHtml(v.tagNo)}</h3>
+                  <h3 class="text-base font-extrabold text-white truncate">${escapeHtml(v.tagNo)}</h3>
                   ${getPriorityBadge(v.priority)} ${getDueBadge(v.nextTestDate)}
                 </div>
-                <p class="text-xs text-slate-400 mt-1">${cName ? `<span class="text-sky-400 font-semibold">${escapeHtml(cName)}</span> • ` : ""}${escapeHtml(v.location || "Lokasyon yok")}</p>
+                <p class="text-xs text-slate-400 mt-1 truncate">${cName ? `<span class="text-sky-400 font-semibold">${escapeHtml(cName)}</span> • ` : ""}${escapeHtml(v.location || "Lokasyon yok")}</p>
               </div>
               ${getStatusBadge(v.status)}
             </div>
@@ -1112,7 +1120,7 @@
               <div><span class="text-slate-400 block text-[11px]">Sonraki Bakım</span><span class="font-semibold text-slate-200">${v.nextTestDate || "—"}</span></div>
             </div>
           </div>
-          <div class="flex items-center gap-2 pt-2 border-t border-slate-700/60">
+          <div class="flex items-center gap-2 pt-2 border-t border-slate-700/60 flex-wrap">
             <button type="button" class="valve-open-detail flex-1 py-2 rounded-xl bg-slate-700/70 hover:bg-slate-700 text-slate-100 text-xs font-semibold" data-id="${v.id}">Detay / Geçmiş</button>
             <button type="button" class="admin-only super-admin-only valve-edit px-3 py-2 rounded-xl bg-slate-700/70 text-orange-400 text-xs font-semibold" data-id="${v.id}">Düzenle</button>
             <button type="button" class="admin-only super-admin-only valve-delete px-3 py-2 rounded-xl bg-red-500/10 text-red-400 text-xs font-semibold" data-id="${v.id}">Sil</button>
@@ -1262,8 +1270,8 @@
           ${vTests.length ? vTests.map(t => `
             <div class="bg-slate-900/70 border border-slate-700 rounded-xl p-3 text-xs space-y-1">
               <div class="flex justify-between font-bold"><span>${t.date} • ${t.environment}</span><span class="${t.result === "Geçti" ? "text-emerald-400" : "text-red-400"}">${t.result}</span></div>
-              <p class="text-slate-300">Açma: <b class="text-orange-400">${t.openingPressure ?? "—"} bar</b>${t.test1Pressure != null ? ` • Test 1: ${t.test1Pressure} bar` : ""}${t.test2Pressure != null ? ` • Test 2: ${t.test2Pressure} bar` : ""}${t.averageSetPressure != null ? ` • Ort: ${t.averageSetPressure} bar` : ""}</p>
-              <p class="text-slate-400">Hat Basıncı: ${t.linePressure != null ? `${t.linePressure} bar` : "—"} • Sonraki Test: ${t.nextDateTest || "—"} • Teknisyen: ${escapeHtml(t.technician || "—")}</p>
+              <p class="text-slate-300">Açma: <b class="text-orange-400">${t.openingPressure ?? "—"} bar</b>${t.test1Pressure != null ? ` • Test 1: ${t.test1Pressure} bar` : ""}${t.test2Pressure != null ? ` • Test 2: ${t.test2Pressure} bar` : ""}${t.test3Pressure != null ? ` • Test 3: ${t.test3Pressure} bar` : ""}${t.averageSetPressure != null ? ` • Ort: ${t.averageSetPressure} bar` : ""}</p>
+              <p class="text-slate-400">Pulling Force: ${t.appliedForce != null ? `${t.appliedForce} N` : "—"} • Hat Basıncı: ${t.linePressure != null ? `${t.linePressure} bar` : "—"} • Sonraki Test: ${t.nextDateTest || "—"} • Teknisyen: ${escapeHtml(t.technician || "—")}</p>
             </div>`).join("") : `<p class="text-xs text-slate-500">Test kaydı yok.</p>`}
         </div>`;
       document.getElementById("modal-valve-detail").classList.remove("hidden");
@@ -1294,6 +1302,7 @@
       const dateStr = document.getElementById("t-date").value;
       const resultStr = document.getElementById("t-result").value;
       const lineP = document.getElementById("t-linep").value ? parseFloat(document.getElementById("t-linep").value) : null;
+      const pullForce = document.getElementById("t-force").value ? parseFloat(document.getElementById("t-force").value) : null;
 
       try {
         await addDoc(testsCol, {
@@ -1308,11 +1317,12 @@
           technician: getCurrentTechName(),
           technicianUid: currentUser.uid,
           linePressure: lineP,
-          appliedForce: document.getElementById("t-force").value ? parseFloat(document.getElementById("t-force").value) : null,
+          appliedForce: pullForce,
           openingPressure: openP,
           closingPressure: document.getElementById("t-closep").value ? parseFloat(document.getElementById("t-closep").value) : null,
           test1Pressure: null,
           test2Pressure: null,
+          test3Pressure: null,
           averageSetPressure: openP,
           nextDateTest: v.nextTestDate || "",
           overallResult: resultStr,
@@ -1340,22 +1350,24 @@
       container.innerHTML = filtered.map(t => `
         <div class="bg-slate-800 border border-slate-700/80 rounded-2xl p-4 space-y-2">
           <div class="flex justify-between items-start gap-2">
-            <div>
+            <div class="min-w-0">
               <span class="text-base font-extrabold text-white">${escapeHtml(t.valveTag)}</span>
               ${t.customerName ? `<span class="ml-2 text-xs font-semibold text-sky-400">${escapeHtml(t.customerName)}</span>` : ""}
               <span class="ml-2 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-sky-500/15 text-sky-400">${escapeHtml(t.environment)}</span>
               <p class="text-xs text-slate-400 mt-0.5">${escapeHtml(t.date)} • ${escapeHtml(t.technician || "—")}</p>
             </div>
-            <span class="px-2.5 py-1 rounded-full text-xs font-bold ${t.result === "Geçti" ? "bg-emerald-500/15 text-emerald-400" : "bg-red-500/15 text-red-400"}">${escapeHtml(t.overallResult || t.result)}</span>
+            <span class="px-2.5 py-1 rounded-full text-xs font-bold shrink-0 ${t.result === "Geçti" ? "bg-emerald-500/15 text-emerald-400" : "bg-red-500/15 text-red-400"}">${escapeHtml(t.overallResult || t.result)}</span>
           </div>
           <p class="text-xs text-slate-300">
             Açma: <b class="text-orange-400">${t.openingPressure ?? "—"} bar</b>
             ${t.test1Pressure != null ? ` | Test 1: <b>${t.test1Pressure} bar</b>` : ""}
             ${t.test2Pressure != null ? ` | Test 2: <b>${t.test2Pressure} bar</b>` : ""}
+            ${t.test3Pressure != null ? ` | Test 3: <b>${t.test3Pressure} bar</b>` : ""}
             ${t.averageSetPressure != null ? ` | Ort: <b>${t.averageSetPressure} bar</b>` : ""}
           </p>
           <p class="text-xs text-slate-400">
-            Hat Basıncı: <b>${t.linePressure != null ? `${t.linePressure} bar` : "—"}</b>
+            Pulling Force: <b>${t.appliedForce != null ? `${t.appliedForce} N` : "—"}</b>
+            | Hat Basıncı: <b>${t.linePressure != null ? `${t.linePressure} bar` : "—"}</b>
             | Sonraki Test: <b>${escapeHtml(t.nextDateTest || "—")}</b>
             | İşlem: ${escapeHtml(t.seatOperation || "—")}
           </p>
@@ -1431,37 +1443,240 @@
       });
     });
 
-    // Reports
+    // Reports & Customer-Based Separate PDF Export
+    function getCustomerGroupsForReport() {
+      const map = new Map();
+
+      customers.forEach(c => {
+        map.set(c.id, {
+          key: c.id,
+          customerName: c.name,
+          valves: [],
+          tests: []
+        });
+      });
+
+      getVisibleValves().forEach(v => {
+        const name = (v.customerName || getCustomerNameById(v.customerId) || "Firma Belirtilmemiş").trim();
+        const key = v.customerId || `name:${name.toLowerCase()}`;
+        if (!map.has(key)) {
+          map.set(key, { key, customerName: name, valves: [], tests: [] });
+        }
+        map.get(key).valves.push(v);
+      });
+
+      getVisibleTests().forEach(t => {
+        const name = (t.customerName || getCustomerNameById(t.customerId) || "Firma Belirtilmemiş").trim();
+        const key = t.customerId || `name:${name.toLowerCase()}`;
+        if (!map.has(key)) {
+          map.set(key, { key, customerName: name, valves: [], tests: [] });
+        }
+        map.get(key).tests.push(t);
+      });
+
+      return Array.from(map.values()).filter(g => g.valves.length > 0 || g.tests.length > 0);
+    }
+
+    function buildCustomerReportHtml(group) {
+      const valveRows = group.valves.map(v => `
+        <tr class="border-b border-slate-200">
+          <td class="py-1.5 pr-2 font-bold">${escapeHtml(v.tagNo || "—")}</td>
+          <td class="py-1.5 px-2">${escapeHtml(v.serialNo || "—")}</td>
+          <td class="py-1.5 px-2">${escapeHtml(v.brandModel || "—")}</td>
+          <td class="py-1.5 px-2">${escapeHtml(v.location || "—")}</td>
+          <td class="py-1.5 px-2">${v.setPressure ?? "—"} bar</td>
+          <td class="py-1.5 px-2">${escapeHtml(v.lastTestDate || "—")}</td>
+          <td class="py-1.5 pl-2">${escapeHtml(v.nextTestDate || "—")}</td>
+        </tr>`).join("");
+
+      const testRows = group.tests.map(t => `
+        <tr class="border-b border-slate-200">
+          <td class="py-1.5 pr-2 font-bold">${escapeHtml(t.valveTag || "—")}</td>
+          <td class="py-1.5 px-2">${escapeHtml(t.date || "—")}</td>
+          <td class="py-1.5 px-2">${t.test1Pressure != null ? `${t.test1Pressure} bar` : "—"}</td>
+          <td class="py-1.5 px-2">${t.test2Pressure != null ? `${t.test2Pressure} bar` : "—"}</td>
+          <td class="py-1.5 px-2">${t.test3Pressure != null ? `${t.test3Pressure} bar` : "—"}</td>
+          <td class="py-1.5 px-2">${t.averageSetPressure != null ? `${t.averageSetPressure} bar` : `${t.openingPressure ?? "—"} bar`}</td>
+          <td class="py-1.5 px-2">${t.appliedForce != null ? `${t.appliedForce} N` : "—"}</td>
+          <td class="py-1.5 px-2">${t.linePressure != null ? `${t.linePressure} bar` : "—"}</td>
+          <td class="py-1.5 px-2">${escapeHtml(t.nextDateTest || "—")}</td>
+          <td class="py-1.5 pl-2 font-bold">${escapeHtml(t.overallResult || t.result || "—")}</td>
+        </tr>`).join("");
+
+      return `
+        <div class="text-left space-y-5 text-slate-900">
+          <div class="border-b-2 border-slate-900 pb-3 flex flex-wrap items-baseline justify-between gap-2">
+            <div>
+              <h2 class="text-lg font-extrabold tracking-tight">MÜŞTERİ EMNİYET VALFİ TEST RAPORU</h2>
+              <p class="text-xs text-slate-600 mt-0.5"><b>Müşteri / Firma:</b> ${escapeHtml(group.customerName)}</p>
+            </div>
+            <p class="text-xs text-slate-600"><b>Tarih:</b> ${todayISO()}</p>
+          </div>
+
+          <div class="space-y-2">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-700">Valf Envanteri (${group.valves.length})</h3>
+            <table class="w-full text-[11px] border-collapse">
+              <thead>
+                <tr class="border-b border-slate-400 text-left bg-slate-100">
+                  <th class="py-1.5 pr-2">Tag No</th>
+                  <th class="py-1.5 px-2">Seri No</th>
+                  <th class="py-1.5 px-2">Marka/Model</th>
+                  <th class="py-1.5 px-2">Lokasyon</th>
+                  <th class="py-1.5 px-2">Set</th>
+                  <th class="py-1.5 px-2">Son Test</th>
+                  <th class="py-1.5 pl-2">Sonraki</th>
+                </tr>
+              </thead>
+              <tbody>${valveRows || `<tr><td colspan="7" class="py-2 text-slate-500">Valf kaydı yok.</td></tr>`}</tbody>
+            </table>
+          </div>
+
+          <div class="space-y-2">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-700">Test / Kalibrasyon Kayıtları (${group.tests.length})</h3>
+            <table class="w-full text-[10px] border-collapse">
+              <thead>
+                <tr class="border-b border-slate-400 text-left bg-slate-100">
+                  <th class="py-1.5 pr-1.5">Tag No</th>
+                  <th class="py-1.5 px-1.5">Tarih</th>
+                  <th class="py-1.5 px-1.5">Test 1</th>
+                  <th class="py-1.5 px-1.5">Test 2</th>
+                  <th class="py-1.5 px-1.5">Test 3</th>
+                  <th class="py-1.5 px-1.5">Average</th>
+                  <th class="py-1.5 px-1.5">Pull Force</th>
+                  <th class="py-1.5 px-1.5">Line P</th>
+                  <th class="py-1.5 px-1.5">Next Date</th>
+                  <th class="py-1.5 pl-1.5">Sonuç</th>
+                </tr>
+              </thead>
+              <tbody>${testRows || `<tr><td colspan="10" class="py-2 text-slate-500">Test kaydı yok.</td></tr>`}</tbody>
+            </table>
+          </div>
+        </div>`;
+    }
+
     function populateReportSelector() {
       const mode = document.getElementById("report-mode").value;
       const sel = document.getElementById("report-target");
-      sel.innerHTML = `<option value="">Seçiniz...</option>` + (mode === "test"
-        ? getVisibleTests().map(t => `<option value="${t.id}">${t.date} — ${escapeHtml(t.valveTag)} (${t.result})</option>`).join("")
-        : getVisibleValves().map(v => `<option value="${v.id}">${escapeHtml(v.tagNo)} — ${escapeHtml(v.location)}</option>`).join(""));
+      const lbl = document.getElementById("report-select-label");
+      const dlBtn = document.getElementById("btn-download-pdf");
+
+      if (mode === "customer") {
+        lbl.textContent = "Müşteri Seçin (Her Müşteri İçin Ayrı PDF)";
+        dlBtn.querySelector("span").textContent = "Müşteri PDF İndir";
+        const groups = getCustomerGroupsForReport();
+        sel.innerHTML = `<option value="ALL_CUSTOMERS">Tüm Müşteriler (Her Birine Ayrı PDF)</option>` +
+          groups.map(g => `<option value="${escapeHtml(g.key)}">${escapeHtml(g.customerName)} (${g.valves.length} valf, ${g.tests.length} test)</option>`).join("");
+        renderReportPreview();
+      } else if (mode === "test") {
+        lbl.textContent = "Test Kaydı Seçin";
+        dlBtn.querySelector("span").textContent = "PDF İndir";
+        sel.innerHTML = `<option value="">Seçiniz...</option>` + getVisibleTests()
+          .map(t => `<option value="${t.id}">${t.date} — ${escapeHtml(t.valveTag)} (${t.result})</option>`).join("");
+      } else {
+        lbl.textContent = "Valf Seçin";
+        dlBtn.querySelector("span").textContent = "PDF İndir";
+        sel.innerHTML = `<option value="">Seçiniz...</option>` + getVisibleValves()
+          .map(v => `<option value="${v.id}">${escapeHtml(v.tagNo)} — ${escapeHtml(v.location)}</option>`).join("");
+      }
     }
-    document.getElementById("report-mode").addEventListener("change", populateReportSelector);
-    document.getElementById("report-target").addEventListener("change", () => {
+
+    function renderReportPreview() {
       const id = document.getElementById("report-target").value;
       const mode = document.getElementById("report-mode").value;
       const box = document.getElementById("report-content");
+
+      if (mode === "customer") {
+        const groups = getCustomerGroupsForReport();
+        if (!groups.length) {
+          box.innerHTML = `<div class="text-center py-12 text-slate-500 text-sm">Raporlanacak müşteri kaydı bulunamadı.</div>`;
+          return;
+        }
+        if (id === "ALL_CUSTOMERS" || !id) {
+          box.innerHTML = groups.map((g, idx) => `${idx > 0 ? `<hr class="my-8 border-dashed border-slate-300" />` : ""}${buildCustomerReportHtml(g)}`).join("");
+        } else {
+          const found = groups.find(g => g.key === id);
+          box.innerHTML = found ? buildCustomerReportHtml(found) : `<div class="text-center py-12 text-slate-500 text-sm">Müşteri bulunamadı.</div>`;
+        }
+        return;
+      }
+
       if (!id) return;
       if (mode === "test") {
         const t = tests.find(x => x.id === id);
         if (!t) return;
-        box.innerHTML = `<div class="text-left space-y-4"><h2 class="text-lg font-extrabold border-b-2 border-slate-900 pb-2">EMNİYET VALFİ TEST RAPORU</h2><p class="text-xs"><b>Firma:</b> ${escapeHtml(t.customerName || "—")} | <b>Tag:</b> ${escapeHtml(t.valveTag)} | <b>Tarih:</b> ${t.date}</p><p class="text-xs"><b>Test 1:</b> ${t.test1Pressure ?? "—"} bar | <b>Test 2:</b> ${t.test2Pressure ?? "—"} bar | <b>Ort:</b> ${t.averageSetPressure ?? t.openingPressure} bar | <b>Hat:</b> ${t.linePressure ?? "—"} bar</p><p class="text-xs"><b>Sonraki Test:</b> ${escapeHtml(t.nextDateTest || "—")} | <b>Sonuç:</b> ${escapeHtml(t.overallResult || t.result)}</p></div>`;
+        box.innerHTML = `<div class="text-left space-y-4"><h2 class="text-lg font-extrabold border-b-2 border-slate-900 pb-2">EMNİYET VALFİ TEST RAPORU</h2><p class="text-xs"><b>Firma:</b> ${escapeHtml(t.customerName || "—")} | <b>Tag:</b> ${escapeHtml(t.valveTag)} | <b>Tarih:</b> ${t.date}</p><p class="text-xs"><b>Test 1:</b> ${t.test1Pressure ?? "—"} bar | <b>Test 2:</b> ${t.test2Pressure ?? "—"} bar | <b>Test 3:</b> ${t.test3Pressure ?? "—"} bar | <b>Ort:</b> ${t.averageSetPressure ?? t.openingPressure} bar</p><p class="text-xs"><b>Pulling Force:</b> ${t.appliedForce != null ? `${t.appliedForce} N` : "—"} | <b>Hat:</b> ${t.linePressure ?? "—"} bar | <b>Sonraki Test:</b> ${escapeHtml(t.nextDateTest || "—")} | <b>Sonuç:</b> ${escapeHtml(t.overallResult || t.result)}</p></div>`;
       } else {
         const v = valves.find(x => x.id === id);
         if (!v) return;
         box.innerHTML = `<div class="text-left space-y-4"><h2 class="text-lg font-extrabold border-b-2 border-slate-900 pb-2">VALF GEÇMİŞ RAPORU: ${escapeHtml(v.tagNo)}</h2><p class="text-xs"><b>Firma:</b> ${escapeHtml(v.customerName || "—")} | <b>Seri No:</b> ${escapeHtml(v.serialNo)} | <b>Set Basıncı:</b> ${v.setPressure} bar</p></div>`;
       }
+    }
+
+    document.getElementById("report-mode").addEventListener("change", populateReportSelector);
+    document.getElementById("report-target").addEventListener("change", renderReportPreview);
+
+    async function exportSinglePdfFromHtml(htmlString, fileName) {
+      if (!window.html2pdf) {
+        showToast("PDF kütüphanesi yüklenemedi.", "error");
+        return;
+      }
+      const tempWrapper = document.createElement("div");
+      tempWrapper.style.background = "#ffffff";
+      tempWrapper.style.color = "#0f172a";
+      tempWrapper.style.padding = "10mm";
+      tempWrapper.style.width = "190mm";
+      tempWrapper.innerHTML = htmlString;
+      document.body.appendChild(tempWrapper);
+
+      try {
+        await window.html2pdf().set({
+          margin: 6,
+          filename: fileName,
+          image: { type: "jpeg", quality: 0.98 },
+          html2canvas: { scale: 2, useCORS: true },
+          jsPDF: { unit: "mm", format: "a4", orientation: "portrait" }
+        }).from(tempWrapper).save();
+      } finally {
+        tempWrapper.remove();
+      }
+    }
+
+    document.getElementById("btn-download-pdf").addEventListener("click", async () => {
+      const mode = document.getElementById("report-mode").value;
+      const targetId = document.getElementById("report-target").value;
+
+      if (mode === "customer") {
+        const groups = getCustomerGroupsForReport();
+        if (!groups.length) {
+          showToast("İndirilecek müşteri kaydı bulunamadı.", "error");
+          return;
+        }
+        const targets = (targetId === "ALL_CUSTOMERS" || !targetId)
+          ? groups
+          : groups.filter(g => g.key === targetId);
+
+        if (!targets.length) {
+          showToast("Seçilen müşteri bulunamadı.", "error");
+          return;
+        }
+
+        showToast(`${targets.length} müşteri için ayrı PDF hazırlanıyor...`, "info");
+        for (const grp of targets) {
+          const safeName = sanitizeFileNamePart(grp.customerName);
+          await exportSinglePdfFromHtml(buildCustomerReportHtml(grp), `${safeName}_ValfRaporu_${todayISO()}.pdf`);
+        }
+        showToast(`${targets.length} ayrı PDF dosyası indirildi.`);
+        return;
+      }
+
+      if (window.html2pdf) {
+        await window.html2pdf().from(document.getElementById("print-area")).save(`ValfTakip_${todayISO()}.pdf`);
+      }
     });
 
-    document.getElementById("btn-download-pdf").addEventListener("click", () => {
-      if (window.html2pdf) window.html2pdf().from(document.getElementById("print-area")).save(`ValfTakip_${todayISO()}.pdf`);
-    });
     document.getElementById("btn-print-report").addEventListener("click", () => window.print());
 
-    // Yardımcı Fonksiyonlar: Tarih & Sayı Ayrıştırma
+    // Yardımcı Fonksiyonlar: Tarih, Sayı & Sıkı Ayrıştırma
     function parseNum(val) {
       if (val == null) return null;
       const cleaned = String(val).replace(",", ".").trim();
@@ -1472,21 +1687,15 @@
     function normalizeDateStr(raw) {
       if (!raw) return "";
       const s = String(raw).trim();
-      // DD-MM-YYYY veya DD.MM.YYYY veya DD/MM/YYYY
       const dmy = s.match(/^(\d{1,2})[-./](\d{1,2})[-./](\d{4})$/);
       if (dmy) {
-        const dd = dmy[1].padStart(2, "0");
-        const mm = dmy[2].padStart(2, "0");
-        return `${dmy[3]}-${mm}-${dd}`;
+        return `${dmy[3]}-${dmy[2].padStart(2, "0")}-${dmy[1].padStart(2, "0")}`;
       }
-      // YYYY-MM-DD
       const ymd = s.match(/^(\d{4})[-./](\d{1,2})[-./](\d{1,2})$/);
       if (ymd) {
-        const mm = ymd[2].padStart(2, "0");
-        const dd = ymd[3].padStart(2, "0");
-        return `${ymd[1]}-${mm}-${dd}`;
+        return `${ymd[1]}-${ymd[2].padStart(2, "0")}-${ymd[3].padStart(2, "0")}`;
       }
-      return s;
+      return s.slice(0, 10);
     }
 
     function normalizeResultStr(raw) {
@@ -1498,11 +1707,20 @@
       return "Geçti";
     }
 
+    function cleanShortField(val, maxLen) {
+      if (!val) return "";
+      return String(val).replace(/\s+/g, " ").trim().slice(0, maxLen);
+    }
+
     async function getOrCreateCustomerByName(companyName) {
-      const clean = (companyName || "").trim();
+      const clean = cleanShortField(companyName, 80);
       if (!clean) return { customerId: null, customerName: "" };
 
-      const existing = customers.find(c => (c.name || "").trim().toLowerCase() === clean.toLowerCase());
+      const lower = clean.toLowerCase();
+      const existing = customers.find(c => {
+        const cLower = (c.name || "").trim().toLowerCase();
+        return cLower === lower || cLower.includes(lower) || lower.includes(cLower);
+      });
       if (existing) {
         return { customerId: existing.id, customerName: existing.name };
       }
@@ -1517,52 +1735,61 @@
 
     function parseSerkonReportText(text, fileName) {
       const cleanName = fileName.replace(/\.pdf$/i, "");
+      const normalizedText = text.replace(/\s+/g, " ").trim();
 
-      const tagMatch = text.match(/Tag\s*no\.?\s*[:\-]?\s*([A-Z0-9_-]{2,30})/i)
-        || text.match(/(?:PSV|SV|PRV)[:\s#-]*([A-Z0-9_-]{3,25})/i);
-      const serialMatch = text.match(/Serial\s*no\.?\s*[:\-]?\s*([A-Z0-9_-]{2,30})/i)
-        || text.match(/Seri\s*no\.?\s*[:\-]?\s*([A-Z0-9_-]{2,30})/i);
-      const typeMatch = text.match(/Type\s*[:\-]?\s*([A-Z0-9\s\-./]{2,25}?)(?=\s+(?:Make|Size|Company|Location|Test|Expected|Line|Process|Unit|Load|Overall|$))/i);
-      const makeMatch = text.match(/Make\s*[:\-]?\s*([A-Za-z0-9\s\-./&]{2,35}?)(?=\s+(?:Size|Type|Company|Location|Test|Expected|Line|Process|Unit|Load|Overall|$))/i);
-      const sizeMatch = text.match(/Size\s*[:\-]?\s*([A-Z0-9\s\-./]{1,20}?)(?=\s+(?:Make|Type|Company|Location|Test|Expected|Line|Process|Unit|Load|Overall|$))/i);
+      const tagMatch = normalizedText.match(/Tag\s*no\.?\s*[:\-]?\s*([A-Z0-9_-]{3,24})(?=\s|$)/i)
+        || cleanName.match(/([0-9A-Z]{6,20})/i);
+      const serialMatch = normalizedText.match(/Serial\s*no\.?\s*[:\-]?\s*([A-Z0-9_-]{3,24})(?=\s|$)/i)
+        || normalizedText.match(/Seri\s*no\.?\s*[:\-]?\s*([A-Z0-9_-]{3,24})(?=\s|$)/i);
 
-      const companyMatch = text.match(/Company\s*name\s*[:\-]?\s*(.+?)(?=\s+(?:Location|Test\s*date|Next\s*Date|Job\s*No|Valve\s*data|Test\s*parameters|$))/i);
-      const unitLocMatch = text.match(/Unit\s*location\s*[:\-]?\s*(.+?)(?=\s+(?:Test\s*1|Test\s*2|Average|Overall|Tolerance|Load\s*cell|$))/i);
-      const locMatch = text.match(/(?:^|\s)Location\s*[:\-]?\s*(.+?)(?=\s+(?:Test\s*date|Next\s*Date|Job\s*No|Company|Valve\s*data|$))/i);
+      const makeMatch = normalizedText.match(/Make\s*[:\-]?\s*([A-Za-z0-9\s\-./&]{2,28}?)(?=\s+(?:Size|Type|Company|Location|Test|Expected|Line|Process|Unit|Load|Overall|$))/i);
+      const typeMatch = normalizedText.match(/Type\s*[:\-]?\s*([A-Z0-9\s\-./]{2,20}?)(?=\s+(?:Make|Size|Company|Location|Test|Expected|Line|Process|Unit|Load|Overall|$))/i);
+      const sizeMatch = normalizedText.match(/Size\s*[:\-]?\s*([A-Z0-9\s\-./]{1,14}?)(?=\s+(?:Make|Type|Company|Location|Test|Expected|Line|Process|Unit|Load|Overall|$))/i);
 
-      const testDateMatch = text.match(/Test\s*date\s*[:\-]?\s*(\d{1,2}[-./]\d{1,2}[-./]\d{4}|\d{4}[-./]\d{1,2}[-./]\d{1,2})/i);
-      const nextDateMatch = text.match(/Next\s*Date\s*Test\s*[:\-]?\s*(\d{1,2}[-./]\d{1,2}[-./]\d{4}|\d{4}[-./]\d{1,2}[-./]\d{1,2})/i);
+      const companyMatch = normalizedText.match(/Company\s*name\s*[:\-]?\s*([A-Za-zÇĞİÖŞÜçğıöşü0-9\s.,&/-]{3,70}?)(?=\s+(?:Location|Test\s*date|Next\s*Date|Job\s*No|Valve\s*data|Test\s*parameters|Expected\s*set\s*pressure|Found\s*set\s*pressure|Average\s*set\s*pressure|Line\s*pressure|Overall\s*result|$))/i);
+      const unitLocMatch = normalizedText.match(/Unit\s*location\s*[:\-]?\s*([A-Za-zÇĞİÖŞÜçğıöşü0-9\s.,&/-]{2,50}?)(?=\s+(?:Test\s*1|Test\s*2|Test\s*3|Average|Overall|Tolerance|Load\s*cell|Found\s*set\s*pressure|$))/i);
+      const locMatch = normalizedText.match(/(?:^|\s)Location\s*[:\-]?\s*([A-Za-zÇĞİÖŞÜçğıöşü0-9\s.,&/-]{2,45}?)(?=\s+(?:Test\s*date|Next\s*Date|Job\s*No|Company|Valve\s*data|Expected\s*set\s*pressure|$))/i);
 
-      const expSetMatch = text.match(/Expected\s*set\s*pressure\s*[:\-]?\s*([0-9]+(?:[.,][0-9]+)?)/i);
-      const linePMatch = text.match(/Line\s*pressure\s*[:\-]?\s*([0-9]+(?:[.,][0-9]+)?)/i);
-      const test1Match = text.match(/Test\s*1(?:\s*Found\s*set\s*pressure)?\s*[:\-]?\s*([0-9]+(?:[.,][0-9]+)?)/i);
-      const test2Match = text.match(/Test\s*2(?:\s*Found\s*set\s*pressure)?\s*[:\-]?\s*([0-9]+(?:[.,][0-9]+)?)/i);
-      const avgSetMatch = text.match(/Average\s*set\s*pressure\s*[:\-]?\s*([0-9]+(?:[.,][0-9]+)?)/i);
+      const testDateMatch = normalizedText.match(/Test\s*date\s*[:\-]?\s*(\d{1,2}[-./]\d{1,2}[-./]\d{4}|\d{4}[-./]\d{1,2}[-./]\d{1,2})/i);
+      const nextDateMatch = normalizedText.match(/Next\s*Date\s*Test\s*[:\-]?\s*(\d{1,2}[-./]\d{1,2}[-./]\d{4}|\d{4}[-./]\d{1,2}[-./]\d{1,2})/i);
 
-      const overallMatch = text.match(/Overall\s*result\s*[:\-]?\s*([A-Za-zÇĞİÖŞÜçğıöşü\s/]+?)(?=\s+(?:Tolerance|Test|Valve|Company|$))/i);
+      const expSetMatch = normalizedText.match(/Expected\s*set\s*pressure\s*[:\-]?\s*([0-9]+(?:[.,][0-9]+)?)/i);
+      const linePMatch = normalizedText.match(/Line\s*pressure\s*[:\-]?\s*([0-9]+(?:[.,][0-9]+)?)/i);
+      const test1Match = normalizedText.match(/Test\s*1(?:\s*Found\s*set\s*pressure)?\s*[:\-]?\s*([0-9]+(?:[.,][0-9]+)?)/i);
+      const test2Match = normalizedText.match(/Test\s*2(?:\s*Found\s*set\s*pressure)?\s*[:\-]?\s*([0-9]+(?:[.,][0-9]+)?)/i);
+      const test3Match = normalizedText.match(/Test\s*3(?:\s*Found\s*set\s*pressure)?\s*[:\-]?\s*([0-9]+(?:[.,][0-9]+)?)/i);
+      const avgSetMatch = normalizedText.match(/Average\s*set\s*pressure\s*[:\-]?\s*([0-9]+(?:[.,][0-9]+)?)/i);
+      const pullForceMatches = Array.from(normalizedText.matchAll(/Pulling\s*force\s*[:\-]?\s*([0-9]+(?:[.,][0-9]+)?)\s*N?/gi));
+      const overallMatch = normalizedText.match(/Overall\s*result\s*[:\-]?\s*(Passed|Failed|Geçti|Kaldı)/i);
 
-      const tagNo = tagMatch ? tagMatch[1].trim() : cleanName.slice(0, 24);
-      const serialNo = serialMatch ? serialMatch[1].trim() : tagNo;
-      const brandModel = [makeMatch?.[1]?.trim(), typeMatch?.[1]?.trim()].filter(Boolean).join(" / ");
-      const connectionSize = sizeMatch ? sizeMatch[1].trim() : "";
-      const companyName = companyMatch ? companyMatch[1].trim() : "";
-      const location = (unitLocMatch?.[1] || locMatch?.[1] || "PDF Aktarım").trim();
+      const tagNo = cleanShortField(tagMatch?.[1] || cleanName, 24);
+      const serialNo = cleanShortField(serialMatch?.[1] || tagNo, 24);
+      const brandModel = cleanShortField([makeMatch?.[1], typeMatch?.[1]].map(x => cleanShortField(x, 24)).filter(Boolean).join(" / "), 45);
+      const connectionSize = cleanShortField(sizeMatch?.[1] || "", 14);
+      const companyName = cleanShortField(companyMatch?.[1] || "", 70);
+      const location = cleanShortField(unitLocMatch?.[1] || locMatch?.[1] || "PDF Aktarım", 45);
       const testDate = testDateMatch ? normalizeDateStr(testDateMatch[1]) : todayISO();
       const nextDateTest = nextDateMatch ? normalizeDateStr(nextDateMatch[1]) : "";
       const setPressure = parseNum(expSetMatch?.[1]) ?? 0;
       const linePressure = parseNum(linePMatch?.[1]);
       const test1Pressure = parseNum(test1Match?.[1]);
       const test2Pressure = parseNum(test2Match?.[1]);
+      const test3Pressure = parseNum(test3Match?.[1]);
+
+      const pullForces = pullForceMatches.map(m => parseNum(m[1])).filter(n => n != null);
+      const appliedForce = pullForces.length
+        ? Number((pullForces.reduce((a, b) => a + b, 0) / pullForces.length).toFixed(2))
+        : null;
 
       let averageSetPressure = parseNum(avgSetMatch?.[1]);
       if (averageSetPressure == null) {
-        const validTests = [test1Pressure, test2Pressure].filter(n => n != null);
+        const validTests = [test1Pressure, test2Pressure, test3Pressure].filter(n => n != null);
         if (validTests.length) {
           averageSetPressure = Number((validTests.reduce((a, b) => a + b, 0) / validTests.length).toFixed(3));
         }
       }
 
-      const openingPressure = averageSetPressure ?? test1Pressure ?? test2Pressure ?? setPressure;
+      const openingPressure = averageSetPressure ?? test1Pressure ?? test2Pressure ?? test3Pressure ?? setPressure;
       const result = overallMatch ? normalizeResultStr(overallMatch[1]) : "Geçti";
 
       return {
@@ -1578,6 +1805,8 @@
         linePressure,
         test1Pressure,
         test2Pressure,
+        test3Pressure,
+        appliedForce,
         averageSetPressure,
         openingPressure,
         result
@@ -1689,11 +1918,12 @@
             technician: getCurrentTechName(),
             technicianUid: currentUser.uid,
             linePressure: parsed.linePressure,
-            appliedForce: null,
+            appliedForce: parsed.appliedForce,
             openingPressure: parsed.openingPressure,
             closingPressure: null,
             test1Pressure: parsed.test1Pressure,
             test2Pressure: parsed.test2Pressure,
+            test3Pressure: parsed.test3Pressure,
             averageSetPressure: parsed.averageSetPressure,
             nextDateTest: parsed.nextDateTest,
             overallResult: parsed.result,
