@@ -15,7 +15,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <!-- html2pdf.js CDN -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" defer></script>
-  <!-- pdf-lib CDN (Gerçek PDF dosyalarını ek dosya olarak gömmek için) -->
+  <!-- pdf-lib CDN -->
   <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
   <!-- PDF.js CDN -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
@@ -52,13 +52,9 @@
     ::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
     ::-webkit-scrollbar-thumb:hover { background: #475569; }
 
-    /* Müşteri Salt Okunur Portal Modu */
     body.portal-mode .admin-only { display: none !important; }
-    /* Giriş yapmamış kullanıcılar için yazma butonlarını gizle */
     body:not(.auth-logged-in) .auth-required { display: none !important; }
-    /* Sadece Yönetici görebilir */
     body:not(.is-admin) .super-admin-only { display: none !important; }
-    /* Sadece giriş yapmış Teknisyenler (yönetici olmayanlar) görebilir */
     body.is-admin .tech-only { display: none !important; }
     body:not(.auth-logged-in) .tech-only { display: none !important; }
 
@@ -109,7 +105,7 @@
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
           </svg>
-          <span class="hidden sm:inline">Müşteriler</span>
+          <span>Müşteriler</span>
         </button>
 
         <div id="network-badge" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
@@ -457,11 +453,14 @@
     <div class="bg-slate-800 border border-slate-700 rounded-t-3xl sm:rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto p-5 shadow-2xl space-y-4">
       <div class="flex items-center justify-between border-b border-slate-700 pb-3">
         <div>
-          <h3 class="text-base font-bold text-white">Müşteri Yönetimi &amp; Takip Linkleri</h3>
-          <p class="text-[11px] text-slate-400">Müşteri ekleyin, düzenleyin veya özel salt okunur takip linki oluşturun</p>
+          <h3 class="text-base font-bold text-white">Müşteri Yönetimi &amp; İsim Düzenleme</h3>
+          <p class="text-[11px] text-slate-400">Listeden herhangi bir müşterinin yanındaki Düzenle butonuna basın veya aşağıdan yeni ekleyin</p>
         </div>
         <button type="button" class="close-modal text-slate-400 hover:text-white p-1.5" data-close="modal-customers">✕</button>
       </div>
+
+      <div id="customer-list" class="space-y-2"></div>
+
       <form id="form-customer" class="bg-slate-900/70 border border-slate-700 rounded-xl p-3.5 space-y-2.5">
         <input type="hidden" id="c-edit-id" />
         <div class="flex items-center justify-between">
@@ -480,7 +479,6 @@
         </div>
         <button id="btn-save-customer" type="submit" class="w-full py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs transition">+ Yeni Müşteri Ekle</button>
       </form>
-      <div id="customer-list" class="space-y-2"></div>
     </div>
   </div>
 
@@ -673,7 +671,7 @@
       </div>
       <div class="bg-slate-900/70 border border-sky-500/40 rounded-xl p-4 space-y-3">
         <h4 class="text-sm font-bold text-sky-400">EVT / PreVenTest &amp; Atölye PDF Raporu Oku</h4>
-        <p class="text-[11px] text-slate-400">Online Test / Atölye (Sabit Test Cihazı) ayrımı yapılır; orijinal PDF dosyaları müşteri PDF raporuna gömülür.</p>
+        <p class="text-[11px] text-slate-400">Online Test / Atölye (Sabit Test Cihazı) ayrımı yapılır; orijinal PDF dosyaları kaydedilir ve kartlardan/raporlardan indirilebilir.</p>
         <input id="import-pdf-files" type="file" accept=".pdf,application/pdf" multiple class="w-full text-xs text-slate-300" />
         <button id="btn-import-pdf" type="button" class="w-full py-2.5 px-4 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-sm">PDF Raporlarını Oku ve Aktar</button>
       </div>
@@ -749,7 +747,6 @@
 
     let currentUser = null;
     let customers = [], valves = [], tests = [], approvals = [];
-    // İçe aktarılan orijinal PDF baytlarını oturum boyunca saklar (fileName -> ArrayBuffer)
     const importedPdfBytesMap = new Map();
 
     let activeValveFilter = "ALL", activePriorityFilter = "ALL";
@@ -834,6 +831,61 @@
         .replace(/\s+/g, "_")
         .replace(/^_+|_+$/g, "");
       return cleaned || "Musteri";
+    }
+
+    function arrayBufferToBase64(bufferOrBytes) {
+      const bytes = bufferOrBytes instanceof Uint8Array ? bufferOrBytes : new Uint8Array(bufferOrBytes);
+      let binary = "";
+      const chunkSize = 0x8000;
+      for (let i = 0; i < bytes.length; i += chunkSize) {
+        binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunkSize));
+      }
+      return btoa(binary);
+    }
+
+    function base64ToUint8Array(base64) {
+      const binary = atob(base64);
+      const len = binary.length;
+      const bytes = new Uint8Array(len);
+      for (let i = 0; i < len; i++) {
+        bytes[i] = binary.charCodeAt(i);
+      }
+      return bytes;
+    }
+
+    function downloadOriginalPdfForValve(valveId) {
+      const v = valves.find(x => x.id === valveId);
+      const vTests = tests.filter(t => t.valveId === valveId);
+      const latestWithPdf = vTests.find(t => t.sourcePdfBase64 || (t.sourcePdfName && importedPdfBytesMap.has(t.sourcePdfName)));
+      const fileName = (latestWithPdf?.sourcePdfName || v?.sourcePdfName || `${v?.tagNo || "Rapor"}.pdf`);
+
+      let bytes = null;
+      if (latestWithPdf?.sourcePdfName && importedPdfBytesMap.has(latestWithPdf.sourcePdfName)) {
+        bytes = importedPdfBytesMap.get(latestWithPdf.sourcePdfName);
+      } else if (latestWithPdf?.sourcePdfBase64) {
+        bytes = base64ToUint8Array(latestWithPdf.sourcePdfBase64);
+      } else if (v?.sourcePdfName && importedPdfBytesMap.has(v.sourcePdfName)) {
+        bytes = importedPdfBytesMap.get(v.sourcePdfName);
+      } else if (v?.sourcePdfBase64) {
+        bytes = base64ToUint8Array(v.sourcePdfBase64);
+      }
+
+      if (!bytes) {
+        showToast("Bu valf için kayıtlı PDF dosyası bulunamadı. Detay penceresini açabilirsiniz.", "info");
+        openValveDetail(valveId);
+        return;
+      }
+
+      const blob = new Blob([bytes], { type: "application/pdf" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+      showToast(`${fileName} indirildi.`);
     }
 
     function getStatusBadge(s) {
@@ -1080,7 +1132,7 @@
             await updateDoc(doc(db, "tests", t.id), { customerName: newName });
           }
           resetCustomerForm();
-          showToast("Müşteri bilgisi güncellendi.");
+          showToast("Müşteri adı güncellendi.");
         } else {
           await addDoc(customersCol, {
             name: newName,
@@ -1128,7 +1180,7 @@
           <div class="bg-slate-900/70 border border-slate-700 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div class="min-w-0"><p class="text-sm font-bold text-white break-words">${escapeHtml(c.name)}</p>${c.contact ? `<p class="text-[11px] text-slate-400 truncate">${escapeHtml(c.contact)}</p>` : ""}</div>
             <div class="flex items-center gap-1.5 shrink-0 flex-wrap">
-              <button type="button" class="edit-customer px-2.5 py-1.5 rounded-lg bg-orange-500/15 text-orange-300 border border-orange-500/30 text-xs font-semibold" data-id="${c.id}">Düzenle</button>
+              <button type="button" class="edit-customer px-2.5 py-1.5 rounded-lg bg-orange-500/20 hover:bg-orange-500/30 text-orange-300 border border-orange-500/40 text-xs font-bold" data-id="${c.id}">Düzenle</button>
               <button type="button" class="copy-portal-link px-2.5 py-1.5 rounded-lg bg-sky-500/15 text-sky-300 border border-sky-500/30 text-xs font-semibold" data-url="${shareUrl}">Linki Kopyala</button>
               <button type="button" class="super-admin-only delete-customer px-2 py-1.5 rounded-lg bg-red-500/10 text-red-400 text-xs font-semibold" data-id="${c.id}">Sil</button>
             </div>
@@ -1141,7 +1193,7 @@
         document.getElementById("c-edit-id").value = cust.id;
         document.getElementById("c-name").value = cust.name || "";
         document.getElementById("c-contact").value = cust.contact || "";
-        document.getElementById("c-form-title").textContent = "Müşteri Bilgisini Düzenle";
+        document.getElementById("c-form-title").textContent = "Müşteri Adını Düzenle";
         document.getElementById("btn-save-customer").textContent = "Değişiklikleri Kaydet";
         document.getElementById("btn-cancel-edit-customer").classList.remove("hidden");
         document.getElementById("c-name").focus();
@@ -1171,7 +1223,7 @@
 
       const q = document.getElementById("valve-search").value.trim().toLowerCase();
       const filtered = visible.filter(v => {
-        const cName = (v.customerName || getCustomerNameById(v.customerId) || "").toLowerCase();
+        const cName = (getCustomerNameById(v.customerId) || v.customerName || "").toLowerCase();
         return (activeValveFilter === "ALL" || v.status === activeValveFilter) &&
           (activePriorityFilter === "ALL" || (v.priority || "Normal") === activePriorityFilter) &&
           (activeCustomerFilter === "ALL" || v.customerId === activeCustomerFilter) &&
@@ -1182,7 +1234,8 @@
       if (!filtered.length) return container.innerHTML = `<div class="col-span-full bg-slate-800/60 border border-dashed border-slate-700 rounded-2xl p-8 text-center text-slate-400 text-sm">Gösterilecek valf kaydı bulunamadı.</div>`;
 
       container.innerHTML = filtered.map(v => {
-        const cName = v.customerName || getCustomerNameById(v.customerId);
+        const cName = getCustomerNameById(v.customerId) || v.customerName;
+        const hasPdf = !!(v.sourcePdfName || v.sourcePdfBase64 || tests.some(t => t.valveId === v.id && (t.sourcePdfName || t.sourcePdfBase64)));
         return `
         <div class="bg-slate-800 border border-slate-700/80 rounded-2xl p-4 shadow-sm flex flex-col justify-between gap-3 min-w-0">
           <div class="cursor-pointer valve-open-detail min-w-0" data-id="${v.id}">
@@ -1203,7 +1256,10 @@
             </div>
           </div>
           <div class="flex items-center gap-2 pt-2 border-t border-slate-700/60 flex-wrap">
-            <button type="button" class="valve-open-detail flex-1 py-2 rounded-xl bg-slate-700/70 hover:bg-slate-700 text-slate-100 text-xs font-semibold" data-id="${v.id}">Detay / Geçmiş</button>
+            <div class="flex-1 flex items-center gap-1.5 min-w-[160px]">
+              <button type="button" class="valve-open-detail flex-1 py-2 px-2.5 rounded-xl bg-slate-700/70 hover:bg-slate-700 text-slate-100 text-xs font-semibold truncate" data-id="${v.id}">Detay / Geçmiş</button>
+              <button type="button" class="valve-pdf-download py-2 px-2.5 rounded-xl ${hasPdf ? "bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/40" : "bg-slate-700/40 text-slate-400 border border-slate-700"} text-xs font-bold shrink-0" data-id="${v.id}" title="Orijinal PDF Dosyasını İndir">PDF</button>
+            </div>
             <button type="button" class="admin-only super-admin-only valve-edit px-3 py-2 rounded-xl bg-slate-700/70 text-orange-400 text-xs font-semibold" data-id="${v.id}">Düzenle</button>
             <button type="button" class="admin-only super-admin-only valve-delete px-3 py-2 rounded-xl bg-red-500/10 text-red-400 text-xs font-semibold" data-id="${v.id}">Sil</button>
             <button type="button" class="admin-only tech-only valve-req-edit px-2.5 py-2 rounded-xl bg-amber-500/15 text-amber-300 text-xs font-semibold" data-id="${v.id}">Düzenleme Talebi</button>
@@ -1213,6 +1269,10 @@
       }).join("");
 
       container.querySelectorAll(".valve-open-detail").forEach(el => el.addEventListener("click", () => openValveDetail(el.dataset.id)));
+      container.querySelectorAll(".valve-pdf-download").forEach(el => el.addEventListener("click", (e) => {
+        e.stopPropagation();
+        downloadOriginalPdfForValve(el.dataset.id);
+      }));
       container.querySelectorAll(".valve-edit").forEach(el => el.addEventListener("click", () => openValveForm(el.dataset.id)));
       container.querySelectorAll(".valve-req-edit").forEach(el => el.addEventListener("click", () => openValveForm(el.dataset.id)));
       container.querySelectorAll(".valve-delete").forEach(el => el.addEventListener("click", () => {
@@ -1337,15 +1397,21 @@
       const v = valves.find(x => x.id === valveId);
       if (!v) return;
       const vTests = tests.filter(t => t.valveId === valveId);
-      const cName = v.customerName || getCustomerNameById(v.customerId);
+      const cName = getCustomerNameById(v.customerId) || v.customerName;
+      const pdfName = v.sourcePdfName || vTests.find(t => t.sourcePdfName)?.sourcePdfName || "";
+
       document.getElementById("detail-valve-title").textContent = `${v.tagNo} — Teknik Detay`;
       document.getElementById("detail-valve-body").innerHTML = `
         <div class="bg-slate-900/70 border border-slate-700 rounded-xl p-3.5 text-xs space-y-2">
-          <div class="flex justify-between">${getPriorityBadge(v.priority)} ${getStatusBadge(v.status)}</div>
+          <div class="flex justify-between items-center gap-2">${getPriorityBadge(v.priority)} ${getStatusBadge(v.status)}</div>
           <p><b>Firma:</b> ${escapeHtml(cName || "—")} | <b>Seri No:</b> ${escapeHtml(v.serialNo || "—")}</p>
           <p><b>Marka/Model:</b> ${escapeHtml(v.brandModel || "—")} | <b>Size:</b> ${escapeHtml(v.connectionSize || "—")}</p>
           <p><b>Lokasyon:</b> ${escapeHtml(v.location || "—")}</p>
           <p><b>Set Basıncı:</b> ${v.setPressure ?? "—"} bar | <b>Sonraki Bakım:</b> ${v.nextTestDate || "—"}</p>
+          <div class="pt-1 flex items-center justify-between gap-2 border-t border-slate-800">
+            <span class="text-slate-400 truncate"><b>PDF:</b> ${escapeHtml(pdfName || "Eklenmemiş")}</span>
+            <button type="button" id="btn-detail-download-pdf" class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs shrink-0">PDF İndir</button>
+          </div>
         </div>
         <div class="space-y-2">
           <h4 class="text-xs font-bold text-slate-400">Test Geçmişi (${vTests.length})</h4>
@@ -1356,6 +1422,8 @@
               <p class="text-slate-400">Pulling Force: ${t.appliedForce != null ? `${t.appliedForce} N` : "—"} • Hat Basıncı: ${t.linePressure != null ? `${t.linePressure} bar` : "—"} • Sonraki Test: ${escapeHtml(t.nextDateTest || "—")} • Teknisyen: ${escapeHtml(t.technician || "—")}</p>
             </div>`).join("") : `<p class="text-xs text-slate-500">Test kaydı yok.</p>`}
         </div>`;
+
+      document.getElementById("btn-detail-download-pdf")?.addEventListener("click", () => downloadOriginalPdfForValve(valveId));
       document.getElementById("modal-valve-detail").classList.remove("hidden");
     }
 
@@ -1398,11 +1466,12 @@
       const resultStr = document.getElementById("t-result").value;
       const lineP = document.getElementById("t-linep").value ? parseFloat(document.getElementById("t-linep").value) : null;
       const pullForce = document.getElementById("t-force").value ? parseFloat(document.getElementById("t-force").value) : null;
+      const cName = getCustomerNameById(v.customerId) || v.customerName || "";
 
       try {
         await addDoc(testsCol, {
           customerId: v.customerId || null,
-          customerName: v.customerName || getCustomerNameById(v.customerId) || "",
+          customerName: cName,
           valveId: v.id,
           valveTag: v.tagNo,
           valveLocation: v.location || "",
@@ -1442,12 +1511,14 @@
       const container = document.getElementById("test-list");
       if (!filtered.length) return container.innerHTML = `<div class="bg-slate-800/60 border border-dashed border-slate-700 rounded-2xl p-8 text-center text-slate-400 text-sm">Test kaydı bulunmuyor.</div>`;
 
-      container.innerHTML = filtered.map(t => `
+      container.innerHTML = filtered.map(t => {
+        const cName = getCustomerNameById(t.customerId) || t.customerName;
+        return `
         <div class="bg-slate-800 border border-slate-700/80 rounded-2xl p-4 space-y-2">
           <div class="flex justify-between items-start gap-2">
             <div class="min-w-0">
               <span class="text-base font-extrabold text-white">${escapeHtml(t.valveTag)}</span>
-              ${t.customerName ? `<span class="ml-2 text-xs font-semibold text-sky-400">${escapeHtml(t.customerName)}</span>` : ""}
+              ${cName ? `<span class="ml-2 text-xs font-semibold text-sky-400">${escapeHtml(cName)}</span>` : ""}
               <span class="ml-2 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-sky-500/15 text-sky-400">${escapeHtml(t.environment)}</span>
               <p class="text-xs text-slate-400 mt-0.5">${escapeHtml(t.date)} • ${escapeHtml(t.technician || "—")}</p>
             </div>
@@ -1553,16 +1624,18 @@
       });
 
       getVisibleValves().forEach(v => {
-        const name = (v.customerName || getCustomerNameById(v.customerId) || "Firma Belirtilmemiş").trim();
+        const name = (getCustomerNameById(v.customerId) || v.customerName || "Firma Belirtilmemiş").trim();
         const key = v.customerId || `name:${name.toLowerCase()}`;
         if (!map.has(key)) {
           map.set(key, { key, customerName: name, valves: [], tests: [], sourcePdfNames: new Set() });
         }
-        map.get(key).valves.push(v);
+        const grp = map.get(key);
+        grp.valves.push(v);
+        if (v.sourcePdfName) grp.sourcePdfNames.add(v.sourcePdfName);
       });
 
       getVisibleTests().forEach(t => {
-        const name = (t.customerName || getCustomerNameById(t.customerId) || "Firma Belirtilmemiş").trim();
+        const name = (getCustomerNameById(t.customerId) || t.customerName || "Firma Belirtilmemiş").trim();
         const key = t.customerId || `name:${name.toLowerCase()}`;
         if (!map.has(key)) {
           map.set(key, { key, customerName: name, valves: [], tests: [], sourcePdfNames: new Set() });
@@ -1706,16 +1779,30 @@
       if (mode === "test") {
         const t = tests.find(x => x.id === id);
         if (!t) return;
-        box.innerHTML = `<div class="text-left space-y-4"><h2 class="text-lg font-extrabold border-b-2 border-slate-900 pb-2">EMNİYET VALFİ TEST RAPORU</h2><p class="text-xs"><b>Firma:</b> ${escapeHtml(t.customerName || "—")} | <b>Tag:</b> ${escapeHtml(t.valveTag)} | <b>Yöntem:</b> ${escapeHtml(t.environment || "—")} | <b>Tarih:</b> ${t.date}</p><p class="text-xs"><b>Test 1:</b> ${t.test1Pressure ?? "—"} bar | <b>Test 2:</b> ${t.test2Pressure ?? "—"} bar | <b>Test 3:</b> ${t.test3Pressure ?? "—"} bar | <b>Ort:</b> ${t.averageSetPressure ?? t.openingPressure} bar</p><p class="text-xs"><b>Pulling Force:</b> ${t.appliedForce != null ? `${t.appliedForce} N` : "—"} | <b>Hat:</b> ${t.linePressure ?? "—"} bar | <b>Sonraki Test:</b> ${escapeHtml(t.nextDateTest || "—")} | <b>Sonuç:</b> ${escapeHtml(t.overallResult || t.result)}</p></div>`;
+        const cName = getCustomerNameById(t.customerId) || t.customerName || "—";
+        box.innerHTML = `<div class="text-left space-y-4"><h2 class="text-lg font-extrabold border-b-2 border-slate-900 pb-2">EMNİYET VALFİ TEST RAPORU</h2><p class="text-xs"><b>Firma:</b> ${escapeHtml(cName)} | <b>Tag:</b> ${escapeHtml(t.valveTag)} | <b>Yöntem:</b> ${escapeHtml(t.environment || "—")} | <b>Tarih:</b> ${t.date}</p><p class="text-xs"><b>Test 1:</b> ${t.test1Pressure ?? "—"} bar | <b>Test 2:</b> ${t.test2Pressure ?? "—"} bar | <b>Test 3:</b> ${t.test3Pressure ?? "—"} bar | <b>Ort:</b> ${t.averageSetPressure ?? t.openingPressure} bar</p><p class="text-xs"><b>Pulling Force:</b> ${t.appliedForce != null ? `${t.appliedForce} N` : "—"} | <b>Hat:</b> ${t.linePressure ?? "—"} bar | <b>Sonraki Test:</b> ${escapeHtml(t.nextDateTest || "—")} | <b>Sonuç:</b> ${escapeHtml(t.overallResult || t.result)}</p></div>`;
       } else {
         const v = valves.find(x => x.id === id);
         if (!v) return;
-        box.innerHTML = `<div class="text-left space-y-4"><h2 class="text-lg font-extrabold border-b-2 border-slate-900 pb-2">VALF GEÇMİŞ RAPORU: ${escapeHtml(v.tagNo)}</h2><p class="text-xs"><b>Firma:</b> ${escapeHtml(v.customerName || "—")} | <b>Seri No:</b> ${escapeHtml(v.serialNo)} | <b>Set Basıncı:</b> ${v.setPressure} bar</p></div>`;
+        const cName = getCustomerNameById(v.customerId) || v.customerName || "—";
+        box.innerHTML = `<div class="text-left space-y-4"><h2 class="text-lg font-extrabold border-b-2 border-slate-900 pb-2">VALF GEÇMİŞ RAPORU: ${escapeHtml(v.tagNo)}</h2><p class="text-xs"><b>Firma:</b> ${escapeHtml(cName)} | <b>Seri No:</b> ${escapeHtml(v.serialNo)} | <b>Set Basıncı:</b> ${v.setPressure} bar</p></div>`;
       }
     }
 
     document.getElementById("report-mode").addEventListener("change", populateReportSelector);
     document.getElementById("report-target").addEventListener("change", renderReportPreview);
+
+    function getBytesForPdfName(fname) {
+      if (importedPdfBytesMap.has(fname)) return importedPdfBytesMap.get(fname);
+      const matchRec = tests.find(t => t.sourcePdfName === fname && t.sourcePdfBase64)
+        || valves.find(v => v.sourcePdfName === fname && v.sourcePdfBase64);
+      if (matchRec?.sourcePdfBase64) {
+        const bytes = base64ToUint8Array(matchRec.sourcePdfBase64);
+        importedPdfBytesMap.set(fname, bytes);
+        return bytes;
+      }
+      return null;
+    }
 
     async function embedOriginalPdfsIntoBytes(generatedArrayBuffer, pdfFileNames) {
       if (!window.PDFLib || !pdfFileNames || !pdfFileNames.length) {
@@ -1724,7 +1811,7 @@
       try {
         const pdfDoc = await window.PDFLib.PDFDocument.load(generatedArrayBuffer);
         for (const fname of pdfFileNames) {
-          const rawBytes = importedPdfBytesMap.get(fname);
+          const rawBytes = getBytesForPdfName(fname);
           if (rawBytes) {
             await pdfDoc.attach(rawBytes, fname, {
               mimeType: "application/pdf",
@@ -1823,7 +1910,7 @@
 
     document.getElementById("btn-print-report").addEventListener("click", () => window.print());
 
-    // Yardımcı Fonksiyonlar: Tarih, Sayı, Test Yöntemi (Online vs Atölye Sabit Test Cihazı) & Sıkı Ayrıştırma
+    // Yardımcı Fonksiyonlar: Tarih, Sayı, Test Yöntemi & Sıkı Ayrıştırma
     function parseNum(val) {
       if (val == null) return null;
       const cleaned = String(val).replace(",", ".").trim();
@@ -2065,7 +2152,9 @@
       for (const file of files) {
         try {
           const buffer = await file.arrayBuffer();
-          importedPdfBytesMap.set(file.name, new Uint8Array(buffer));
+          const uint8Bytes = new Uint8Array(buffer);
+          importedPdfBytesMap.set(file.name, uint8Bytes);
+          const base64Pdf = uint8Bytes.byteLength <= 750000 ? arrayBufferToBase64(uint8Bytes) : null;
 
           const pdf = await window.pdfjsLib.getDocument({ data: buffer.slice(0) }).promise;
           let fullText = "";
@@ -2102,6 +2191,8 @@
               priority: "Normal",
               lastTestDate: parsed.testDate,
               nextTestDate: parsed.nextDateTest,
+              sourcePdfName: file.name,
+              sourcePdfBase64: base64Pdf,
               notes: `PDF dosyasından aktarıldı: ${file.name} (${parsed.environment})`,
               createdAt: serverTimestamp(),
               updatedAt: serverTimestamp()
@@ -2110,13 +2201,15 @@
           } else {
             await updateDoc(doc(db, "valves", valveId), {
               customerId: customerInfo.customerId || existingValve.customerId || null,
-              customerName: customerInfo.customerName || existingValve.customerName || "",
+              customerName: customerInfo.customerName || getCustomerNameById(existingValve.customerId) || "",
               brandModel: parsed.brandModel || existingValve.brandModel || "",
               connectionSize: parsed.connectionSize || existingValve.connectionSize || "",
               location: parsed.location || existingValve.location || "",
               setPressure: parsed.setPressure || existingValve.setPressure || 0,
               lastTestDate: parsed.testDate,
               nextTestDate: parsed.nextDateTest || existingValve.nextTestDate || "",
+              sourcePdfName: file.name,
+              sourcePdfBase64: base64Pdf || existingValve.sourcePdfBase64 || null,
               status: nextValveStatus,
               updatedAt: serverTimestamp()
             });
@@ -2129,7 +2222,7 @@
 
           await addDoc(testsCol, {
             customerId: customerInfo.customerId || existingValve?.customerId || null,
-            customerName: customerInfo.customerName || existingValve?.customerName || "",
+            customerName: customerInfo.customerName || getCustomerNameById(existingValve?.customerId) || "",
             valveId,
             valveTag: parsed.tagNo,
             valveLocation: parsed.location || existingValve?.location || "PDF Aktarım",
@@ -2149,6 +2242,7 @@
             nextDateTest: parsed.nextDateTest,
             overallResult: parsed.result,
             sourcePdfName: file.name,
+            sourcePdfBase64: base64Pdf,
             deviationPct: parsed.setPressure && parsed.openingPressure != null
               ? ((parsed.openingPressure - parsed.setPressure) / parsed.setPressure) * 100
               : null,
