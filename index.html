@@ -100,7 +100,6 @@
 
       <!-- Status, Approvals, Customers & Auth -->
       <div class="flex items-center gap-2 shrink-0">
-        <!-- Yönetici Onaylar Butonu -->
         <button id="btn-approvals-modal" type="button" class="admin-only super-admin-only relative flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 transition active:scale-95">
           <span>Onaylar</span>
           <span id="approvals-badge" class="hidden px-1.5 py-0.5 rounded-full text-[10px] font-extrabold bg-red-500 text-white leading-none">0</span>
@@ -118,7 +117,6 @@
           <span id="network-text" class="hidden sm:inline">Çevrimiçi</span>
         </div>
 
-        <!-- Auth Button -->
         <button id="btn-auth-action" type="button" class="admin-only flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition active:scale-95">
           <svg class="w-3.5 h-3.5 text-orange-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
@@ -134,7 +132,6 @@
 
     <!-- ==================== TAB 1: ENVANTER ==================== -->
     <section id="tab-envanter" class="tab-panel space-y-4">
-      <!-- KPI Cards -->
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
         <div class="bg-slate-800 border border-slate-700/80 rounded-2xl p-3 sm:p-4 shadow-sm">
           <p class="text-[11px] sm:text-xs font-medium text-slate-400">Toplam Valf</p>
@@ -154,7 +151,6 @@
         </div>
       </div>
 
-      <!-- Search + Customer Filter + Action Buttons -->
       <div class="flex flex-col sm:flex-row gap-2.5">
         <div class="relative flex-1">
           <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -180,7 +176,6 @@
         </div>
       </div>
 
-      <!-- Status & Priority Filters -->
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div class="flex items-center gap-2 overflow-x-auto pb-1">
           <button type="button" data-filter="ALL" class="valve-filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-orange-500 text-white shrink-0 transition">Tümü</button>
@@ -199,7 +194,6 @@
         </div>
       </div>
 
-      <!-- Valve List -->
       <div id="valve-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
     </section>
 
@@ -228,7 +222,6 @@
 
     <!-- ==================== TAB 3: HESAPLA ==================== -->
     <section id="tab-hesapla" class="tab-panel hidden space-y-5">
-      <!-- Tool 1 -->
       <div class="bg-slate-800 border border-slate-700 rounded-2xl p-4 sm:p-5 shadow-md space-y-4">
         <div class="flex items-center gap-2.5 border-b border-slate-700 pb-3">
           <div class="w-8 h-8 rounded-lg bg-orange-500/15 text-orange-400 flex items-center justify-center font-bold text-sm">1</div>
@@ -273,7 +266,6 @@
         </div>
       </div>
 
-      <!-- Tool 2 -->
       <div class="bg-slate-800 border border-slate-700 rounded-2xl p-4 sm:p-5 shadow-md space-y-4">
         <div class="flex items-center gap-2.5 border-b border-slate-700 pb-3">
           <div class="w-8 h-8 rounded-lg bg-orange-500/15 text-orange-400 flex items-center justify-center font-bold text-sm">2</div>
@@ -309,7 +301,6 @@
         <div id="tol-banner" class="hidden rounded-xl p-3.5 text-center font-extrabold text-sm tracking-wide"></div>
       </div>
 
-      <!-- Tool 3 -->
       <div class="bg-slate-800 border border-slate-700 rounded-2xl p-4 sm:p-5 shadow-md space-y-4">
         <div class="flex items-center gap-2.5 border-b border-slate-700 pb-3">
           <div class="w-8 h-8 rounded-lg bg-orange-500/15 text-orange-400 flex items-center justify-center font-bold text-sm">3</div>
@@ -474,7 +465,7 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <div>
             <label class="block text-xs font-semibold text-slate-300 mb-1">Müşteri / Firma Ünvanı *</label>
-            <input id="c-name" type="text" required placeholder="Örn: Sanipak Manisa" class="w-full px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 text-white text-sm" />
+            <input id="c-name" type="text" required placeholder="Örn: Bilgin Güç Santralleri" class="w-full px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 text-white text-sm" />
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-300 mb-1">Yetkili / İletişim</label>
@@ -505,35 +496,35 @@
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-semibold text-slate-300 mb-1">Tag No *</label>
-            <input id="v-tag" type="text" required placeholder="Örn: PSV-101" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm" />
+            <input id="v-tag" type="text" required placeholder="Örn: 00NDC30AA903" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm" />
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-300 mb-1">Seri No *</label>
-            <input id="v-serial" type="text" required placeholder="Örn: SN-2024-88" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm" />
+            <input id="v-serial" type="text" required placeholder="Örn: 00NDC30AA903" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm" />
           </div>
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-semibold text-slate-300 mb-1">Marka / Model</label>
-            <input id="v-brand" type="text" placeholder="Örn: Leser 441" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm" />
+            <input id="v-brand" type="text" placeholder="Örn: Ari Armaturen 901 - 194" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm" />
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-300 mb-1">Lokasyon / Kazan *</label>
-            <input id="v-location" type="text" required placeholder="Örn: Kazan 1 Üstü" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm" />
+            <input id="v-location" type="text" required placeholder="Örn: Heat Exchanger Steam Safety" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm" />
           </div>
         </div>
         <div class="grid grid-cols-3 gap-2.5">
           <div>
             <label class="block text-xs font-semibold text-slate-300 mb-1">Set Basıncı (bar) *</label>
-            <input id="v-setp" type="number" step="any" required placeholder="16.0" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm" />
+            <input id="v-setp" type="number" step="any" required placeholder="11.3" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm" />
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-300 mb-1">Sit Çapı (mm)</label>
             <input id="v-seat" type="number" step="any" placeholder="45" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm" />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-300 mb-1">Bağlantı (DN/In)</label>
-            <input id="v-conn" type="text" placeholder="DN50/80" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm" />
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Bağlantı / Size</label>
+            <input id="v-conn" type="text" placeholder="1E2" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm" />
           </div>
         </div>
         <div class="grid grid-cols-3 gap-2.5">
@@ -637,10 +628,6 @@
             <input id="t-closep" type="number" step="any" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm" />
           </div>
         </div>
-        <div id="t-dev-box" class="hidden rounded-xl p-3 text-xs font-semibold flex items-center justify-between">
-          <span id="t-dev-text">Sapma: —</span>
-          <span id="t-dev-badge" class="px-2 py-0.5 rounded-full text-[11px] font-bold"></span>
-        </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-semibold text-slate-300 mb-1">Sit / Disk İşlemi</label>
@@ -680,6 +667,7 @@
       </div>
       <div class="bg-slate-900/70 border border-sky-500/40 rounded-xl p-4 space-y-3">
         <h4 class="text-sm font-bold text-sky-400">EVT / PreVenTest PDF Raporu Oku</h4>
+        <p class="text-[11px] text-slate-400">Company name, Tag no., Serial no., Set/Test 1/Test 2/Average basınçları, Line pressure, Next Date Test ve Overall result otomatik işlenir.</p>
         <input id="import-pdf-files" type="file" accept=".pdf,application/pdf" multiple class="w-full text-xs text-slate-300" />
         <button id="btn-import-pdf" type="button" class="w-full py-2.5 px-4 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-sm">PDF Raporlarını Oku ve Aktar</button>
       </div>
@@ -739,7 +727,6 @@
     const testsCol = collection(db, "tests");
     const approvalsCol = collection(db, "approvals");
 
-    // Portal & State
     const urlParams = new URLSearchParams(window.location.search);
     const portalCustomerId = urlParams.get("musteri") || null;
     if (portalCustomerId) {
@@ -763,7 +750,6 @@
       return currentUser.displayName || currentUser.email.split("@")[0];
     }
 
-    // Auth Listener
     onAuthStateChanged(auth, (user) => {
       currentUser = user;
       const btnText = document.getElementById("auth-btn-text");
@@ -805,7 +791,6 @@
       }
     });
 
-    // Utilities
     function showToast(msg, type = "success") {
       const toast = document.getElementById("toast");
       toast.textContent = msg;
@@ -868,7 +853,6 @@
       return tests.filter(t => t.customerId === portalCustomerId || ids.has(t.valveId));
     }
 
-    // Navigation & Modals
     document.querySelectorAll(".nav-btn").forEach(btn => {
       btn.addEventListener("click", () => {
         document.querySelectorAll(".tab-panel").forEach(p => p.classList.add("hidden"));
@@ -893,7 +877,6 @@
       if (pendingConfirmAction) { await pendingConfirmAction(); pendingConfirmAction = null; }
     });
 
-    // Firestore Sync
     onSnapshot(query(customersCol, orderBy("name", "asc")), (snap) => {
       customers = snap.docs.map(d => ({ id: d.id, ...d.data() }));
       renderCustomerDropdowns();
@@ -922,7 +905,7 @@
       renderApprovals();
     });
 
-    // Approvals (Yönetici Onay Sistemi)
+    // Approvals
     document.getElementById("btn-approvals-modal").addEventListener("click", () => {
       renderApprovals();
       document.getElementById("modal-approvals").classList.remove("hidden");
@@ -1264,16 +1247,24 @@
       const v = valves.find(x => x.id === valveId);
       if (!v) return;
       const vTests = tests.filter(t => t.valveId === valveId);
+      const cName = v.customerName || getCustomerNameById(v.customerId);
       document.getElementById("detail-valve-title").textContent = `${v.tagNo} — Teknik Detay`;
       document.getElementById("detail-valve-body").innerHTML = `
         <div class="bg-slate-900/70 border border-slate-700 rounded-xl p-3.5 text-xs space-y-2">
           <div class="flex justify-between">${getPriorityBadge(v.priority)} ${getStatusBadge(v.status)}</div>
-          <p><b>Seri No:</b> ${escapeHtml(v.serialNo || "—")} | <b>Lokasyon:</b> ${escapeHtml(v.location || "—")}</p>
+          <p><b>Firma:</b> ${escapeHtml(cName || "—")} | <b>Seri No:</b> ${escapeHtml(v.serialNo || "—")}</p>
+          <p><b>Marka/Model:</b> ${escapeHtml(v.brandModel || "—")} | <b>Size:</b> ${escapeHtml(v.connectionSize || "—")}</p>
+          <p><b>Lokasyon:</b> ${escapeHtml(v.location || "—")}</p>
           <p><b>Set Basıncı:</b> ${v.setPressure ?? "—"} bar | <b>Sonraki Bakım:</b> ${v.nextTestDate || "—"}</p>
         </div>
         <div class="space-y-2">
           <h4 class="text-xs font-bold text-slate-400">Test Geçmişi (${vTests.length})</h4>
-          ${vTests.length ? vTests.map(t => `<div class="bg-slate-900/70 border border-slate-700 rounded-xl p-3 text-xs"><div class="flex justify-between font-bold"><span>${t.date} • ${t.environment}</span><span class="${t.result === "Geçti" ? "text-emerald-400" : "text-red-400"}">${t.result}</span></div><p class="text-slate-300 mt-1">Açma: ${t.openingPressure} bar • Teknisyen: ${escapeHtml(t.technician)}</p></div>`).join("") : `<p class="text-xs text-slate-500">Test kaydı yok.</p>`}
+          ${vTests.length ? vTests.map(t => `
+            <div class="bg-slate-900/70 border border-slate-700 rounded-xl p-3 text-xs space-y-1">
+              <div class="flex justify-between font-bold"><span>${t.date} • ${t.environment}</span><span class="${t.result === "Geçti" ? "text-emerald-400" : "text-red-400"}">${t.result}</span></div>
+              <p class="text-slate-300">Açma: <b class="text-orange-400">${t.openingPressure ?? "—"} bar</b>${t.test1Pressure != null ? ` • Test 1: ${t.test1Pressure} bar` : ""}${t.test2Pressure != null ? ` • Test 2: ${t.test2Pressure} bar` : ""}${t.averageSetPressure != null ? ` • Ort: ${t.averageSetPressure} bar` : ""}</p>
+              <p class="text-slate-400">Hat Basıncı: ${t.linePressure != null ? `${t.linePressure} bar` : "—"} • Sonraki Test: ${t.nextDateTest || "—"} • Teknisyen: ${escapeHtml(t.technician || "—")}</p>
+            </div>`).join("") : `<p class="text-xs text-slate-500">Test kaydı yok.</p>`}
         </div>`;
       document.getElementById("modal-valve-detail").classList.remove("hidden");
     }
@@ -1302,6 +1293,7 @@
       const devPct = v.setPressure ? ((openP - v.setPressure) / v.setPressure) * 100 : null;
       const dateStr = document.getElementById("t-date").value;
       const resultStr = document.getElementById("t-result").value;
+      const lineP = document.getElementById("t-linep").value ? parseFloat(document.getElementById("t-linep").value) : null;
 
       try {
         await addDoc(testsCol, {
@@ -1315,10 +1307,15 @@
           date: dateStr,
           technician: getCurrentTechName(),
           technicianUid: currentUser.uid,
-          linePressure: document.getElementById("t-linep").value ? parseFloat(document.getElementById("t-linep").value) : null,
+          linePressure: lineP,
           appliedForce: document.getElementById("t-force").value ? parseFloat(document.getElementById("t-force").value) : null,
           openingPressure: openP,
           closingPressure: document.getElementById("t-closep").value ? parseFloat(document.getElementById("t-closep").value) : null,
+          test1Pressure: null,
+          test2Pressure: null,
+          averageSetPressure: openP,
+          nextDateTest: v.nextTestDate || "",
+          overallResult: resultStr,
           deviationPct: devPct,
           seatOperation: document.getElementById("t-seat-op").value,
           result: resultStr,
@@ -1342,15 +1339,26 @@
 
       container.innerHTML = filtered.map(t => `
         <div class="bg-slate-800 border border-slate-700/80 rounded-2xl p-4 space-y-2">
-          <div class="flex justify-between items-start">
+          <div class="flex justify-between items-start gap-2">
             <div>
               <span class="text-base font-extrabold text-white">${escapeHtml(t.valveTag)}</span>
+              ${t.customerName ? `<span class="ml-2 text-xs font-semibold text-sky-400">${escapeHtml(t.customerName)}</span>` : ""}
               <span class="ml-2 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-sky-500/15 text-sky-400">${escapeHtml(t.environment)}</span>
-              <p class="text-xs text-slate-400 mt-0.5">${escapeHtml(t.date)} • ${escapeHtml(t.technician)}</p>
+              <p class="text-xs text-slate-400 mt-0.5">${escapeHtml(t.date)} • ${escapeHtml(t.technician || "—")}</p>
             </div>
-            <span class="px-2.5 py-1 rounded-full text-xs font-bold ${t.result === "Geçti" ? "bg-emerald-500/15 text-emerald-400" : "bg-red-500/15 text-red-400"}">${escapeHtml(t.result)}</span>
+            <span class="px-2.5 py-1 rounded-full text-xs font-bold ${t.result === "Geçti" ? "bg-emerald-500/15 text-emerald-400" : "bg-red-500/15 text-red-400"}">${escapeHtml(t.overallResult || t.result)}</span>
           </div>
-          <p class="text-xs text-slate-300">Açma: <b class="text-orange-400">${t.openingPressure} bar</b> | İşlem: ${escapeHtml(t.seatOperation)}</p>
+          <p class="text-xs text-slate-300">
+            Açma: <b class="text-orange-400">${t.openingPressure ?? "—"} bar</b>
+            ${t.test1Pressure != null ? ` | Test 1: <b>${t.test1Pressure} bar</b>` : ""}
+            ${t.test2Pressure != null ? ` | Test 2: <b>${t.test2Pressure} bar</b>` : ""}
+            ${t.averageSetPressure != null ? ` | Ort: <b>${t.averageSetPressure} bar</b>` : ""}
+          </p>
+          <p class="text-xs text-slate-400">
+            Hat Basıncı: <b>${t.linePressure != null ? `${t.linePressure} bar` : "—"}</b>
+            | Sonraki Test: <b>${escapeHtml(t.nextDateTest || "—")}</b>
+            | İşlem: ${escapeHtml(t.seatOperation || "—")}
+          </p>
           <div class="admin-only flex justify-end gap-2">
             <button type="button" class="super-admin-only test-delete text-xs text-red-400 px-2.5 py-1 rounded-lg bg-red-500/10" data-id="${t.id}">Sil</button>
             <button type="button" class="tech-only test-req-delete text-xs text-amber-300 px-2.5 py-1 rounded-lg bg-amber-500/15" data-id="${t.id}" data-label="${escapeHtml(t.valveTag)} (${escapeHtml(t.date)})">Silme Talebi</button>
@@ -1440,11 +1448,11 @@
       if (mode === "test") {
         const t = tests.find(x => x.id === id);
         if (!t) return;
-        box.innerHTML = `<div class="text-left space-y-4"><h2 class="text-lg font-extrabold border-b-2 border-slate-900 pb-2">EMNİYET VALFİ TEST RAPORU</h2><p class="text-xs"><b>Tag:</b> ${escapeHtml(t.valveTag)} | <b>Tarih:</b> ${t.date} | <b>Teknisyen:</b> ${escapeHtml(t.technician)}</p><p class="text-xs"><b>Açma Basıncı:</b> ${t.openingPressure} bar | <b>Sonuç:</b> ${t.result}</p></div>`;
+        box.innerHTML = `<div class="text-left space-y-4"><h2 class="text-lg font-extrabold border-b-2 border-slate-900 pb-2">EMNİYET VALFİ TEST RAPORU</h2><p class="text-xs"><b>Firma:</b> ${escapeHtml(t.customerName || "—")} | <b>Tag:</b> ${escapeHtml(t.valveTag)} | <b>Tarih:</b> ${t.date}</p><p class="text-xs"><b>Test 1:</b> ${t.test1Pressure ?? "—"} bar | <b>Test 2:</b> ${t.test2Pressure ?? "—"} bar | <b>Ort:</b> ${t.averageSetPressure ?? t.openingPressure} bar | <b>Hat:</b> ${t.linePressure ?? "—"} bar</p><p class="text-xs"><b>Sonraki Test:</b> ${escapeHtml(t.nextDateTest || "—")} | <b>Sonuç:</b> ${escapeHtml(t.overallResult || t.result)}</p></div>`;
       } else {
         const v = valves.find(x => x.id === id);
         if (!v) return;
-        box.innerHTML = `<div class="text-left space-y-4"><h2 class="text-lg font-extrabold border-b-2 border-slate-900 pb-2">VALF GEÇMİŞ RAPORU: ${escapeHtml(v.tagNo)}</h2><p class="text-xs"><b>Seri No:</b> ${escapeHtml(v.serialNo)} | <b>Set Basıncı:</b> ${v.setPressure} bar</p></div>`;
+        box.innerHTML = `<div class="text-left space-y-4"><h2 class="text-lg font-extrabold border-b-2 border-slate-900 pb-2">VALF GEÇMİŞ RAPORU: ${escapeHtml(v.tagNo)}</h2><p class="text-xs"><b>Firma:</b> ${escapeHtml(v.customerName || "—")} | <b>Seri No:</b> ${escapeHtml(v.serialNo)} | <b>Set Basıncı:</b> ${v.setPressure} bar</p></div>`;
       }
     });
 
@@ -1452,6 +1460,129 @@
       if (window.html2pdf) window.html2pdf().from(document.getElementById("print-area")).save(`ValfTakip_${todayISO()}.pdf`);
     });
     document.getElementById("btn-print-report").addEventListener("click", () => window.print());
+
+    // Yardımcı Fonksiyonlar: Tarih & Sayı Ayrıştırma
+    function parseNum(val) {
+      if (val == null) return null;
+      const cleaned = String(val).replace(",", ".").trim();
+      const num = parseFloat(cleaned);
+      return isNaN(num) ? null : num;
+    }
+
+    function normalizeDateStr(raw) {
+      if (!raw) return "";
+      const s = String(raw).trim();
+      // DD-MM-YYYY veya DD.MM.YYYY veya DD/MM/YYYY
+      const dmy = s.match(/^(\d{1,2})[-./](\d{1,2})[-./](\d{4})$/);
+      if (dmy) {
+        const dd = dmy[1].padStart(2, "0");
+        const mm = dmy[2].padStart(2, "0");
+        return `${dmy[3]}-${mm}-${dd}`;
+      }
+      // YYYY-MM-DD
+      const ymd = s.match(/^(\d{4})[-./](\d{1,2})[-./](\d{1,2})$/);
+      if (ymd) {
+        const mm = ymd[2].padStart(2, "0");
+        const dd = ymd[3].padStart(2, "0");
+        return `${ymd[1]}-${mm}-${dd}`;
+      }
+      return s;
+    }
+
+    function normalizeResultStr(raw) {
+      if (!raw) return "Geçti";
+      const s = String(raw).toLowerCase();
+      if (s.includes("kald") || s.includes("fail") || s.includes("not ok") || s.includes("uygun de")) {
+        return "Kaldı";
+      }
+      return "Geçti";
+    }
+
+    async function getOrCreateCustomerByName(companyName) {
+      const clean = (companyName || "").trim();
+      if (!clean) return { customerId: null, customerName: "" };
+
+      const existing = customers.find(c => (c.name || "").trim().toLowerCase() === clean.toLowerCase());
+      if (existing) {
+        return { customerId: existing.id, customerName: existing.name };
+      }
+
+      const ref = await addDoc(customersCol, {
+        name: clean,
+        contact: "",
+        createdAt: serverTimestamp()
+      });
+      return { customerId: ref.id, customerName: clean };
+    }
+
+    function parseSerkonReportText(text, fileName) {
+      const cleanName = fileName.replace(/\.pdf$/i, "");
+
+      const tagMatch = text.match(/Tag\s*no\.?\s*[:\-]?\s*([A-Z0-9_-]{2,30})/i)
+        || text.match(/(?:PSV|SV|PRV)[:\s#-]*([A-Z0-9_-]{3,25})/i);
+      const serialMatch = text.match(/Serial\s*no\.?\s*[:\-]?\s*([A-Z0-9_-]{2,30})/i)
+        || text.match(/Seri\s*no\.?\s*[:\-]?\s*([A-Z0-9_-]{2,30})/i);
+      const typeMatch = text.match(/Type\s*[:\-]?\s*([A-Z0-9\s\-./]{2,25}?)(?=\s+(?:Make|Size|Company|Location|Test|Expected|Line|Process|Unit|Load|Overall|$))/i);
+      const makeMatch = text.match(/Make\s*[:\-]?\s*([A-Za-z0-9\s\-./&]{2,35}?)(?=\s+(?:Size|Type|Company|Location|Test|Expected|Line|Process|Unit|Load|Overall|$))/i);
+      const sizeMatch = text.match(/Size\s*[:\-]?\s*([A-Z0-9\s\-./]{1,20}?)(?=\s+(?:Make|Type|Company|Location|Test|Expected|Line|Process|Unit|Load|Overall|$))/i);
+
+      const companyMatch = text.match(/Company\s*name\s*[:\-]?\s*(.+?)(?=\s+(?:Location|Test\s*date|Next\s*Date|Job\s*No|Valve\s*data|Test\s*parameters|$))/i);
+      const unitLocMatch = text.match(/Unit\s*location\s*[:\-]?\s*(.+?)(?=\s+(?:Test\s*1|Test\s*2|Average|Overall|Tolerance|Load\s*cell|$))/i);
+      const locMatch = text.match(/(?:^|\s)Location\s*[:\-]?\s*(.+?)(?=\s+(?:Test\s*date|Next\s*Date|Job\s*No|Company|Valve\s*data|$))/i);
+
+      const testDateMatch = text.match(/Test\s*date\s*[:\-]?\s*(\d{1,2}[-./]\d{1,2}[-./]\d{4}|\d{4}[-./]\d{1,2}[-./]\d{1,2})/i);
+      const nextDateMatch = text.match(/Next\s*Date\s*Test\s*[:\-]?\s*(\d{1,2}[-./]\d{1,2}[-./]\d{4}|\d{4}[-./]\d{1,2}[-./]\d{1,2})/i);
+
+      const expSetMatch = text.match(/Expected\s*set\s*pressure\s*[:\-]?\s*([0-9]+(?:[.,][0-9]+)?)/i);
+      const linePMatch = text.match(/Line\s*pressure\s*[:\-]?\s*([0-9]+(?:[.,][0-9]+)?)/i);
+      const test1Match = text.match(/Test\s*1(?:\s*Found\s*set\s*pressure)?\s*[:\-]?\s*([0-9]+(?:[.,][0-9]+)?)/i);
+      const test2Match = text.match(/Test\s*2(?:\s*Found\s*set\s*pressure)?\s*[:\-]?\s*([0-9]+(?:[.,][0-9]+)?)/i);
+      const avgSetMatch = text.match(/Average\s*set\s*pressure\s*[:\-]?\s*([0-9]+(?:[.,][0-9]+)?)/i);
+
+      const overallMatch = text.match(/Overall\s*result\s*[:\-]?\s*([A-Za-zÇĞİÖŞÜçğıöşü\s/]+?)(?=\s+(?:Tolerance|Test|Valve|Company|$))/i);
+
+      const tagNo = tagMatch ? tagMatch[1].trim() : cleanName.slice(0, 24);
+      const serialNo = serialMatch ? serialMatch[1].trim() : tagNo;
+      const brandModel = [makeMatch?.[1]?.trim(), typeMatch?.[1]?.trim()].filter(Boolean).join(" / ");
+      const connectionSize = sizeMatch ? sizeMatch[1].trim() : "";
+      const companyName = companyMatch ? companyMatch[1].trim() : "";
+      const location = (unitLocMatch?.[1] || locMatch?.[1] || "PDF Aktarım").trim();
+      const testDate = testDateMatch ? normalizeDateStr(testDateMatch[1]) : todayISO();
+      const nextDateTest = nextDateMatch ? normalizeDateStr(nextDateMatch[1]) : "";
+      const setPressure = parseNum(expSetMatch?.[1]) ?? 0;
+      const linePressure = parseNum(linePMatch?.[1]);
+      const test1Pressure = parseNum(test1Match?.[1]);
+      const test2Pressure = parseNum(test2Match?.[1]);
+
+      let averageSetPressure = parseNum(avgSetMatch?.[1]);
+      if (averageSetPressure == null) {
+        const validTests = [test1Pressure, test2Pressure].filter(n => n != null);
+        if (validTests.length) {
+          averageSetPressure = Number((validTests.reduce((a, b) => a + b, 0) / validTests.length).toFixed(3));
+        }
+      }
+
+      const openingPressure = averageSetPressure ?? test1Pressure ?? test2Pressure ?? setPressure;
+      const result = overallMatch ? normalizeResultStr(overallMatch[1]) : "Geçti";
+
+      return {
+        tagNo,
+        serialNo,
+        brandModel,
+        connectionSize,
+        companyName,
+        location,
+        testDate,
+        nextDateTest,
+        setPressure,
+        linePressure,
+        test1Pressure,
+        test2Pressure,
+        averageSetPressure,
+        openingPressure,
+        result
+      };
+    }
 
     // Bulk Import (PDF.js ile PDF Raporlarını Oku ve Aktar)
     document.getElementById("btn-import-modal").addEventListener("click", () => {
@@ -1500,38 +1631,32 @@
             fullText += textContent.items.map(item => item.str).join(" ") + "\n";
           }
 
-          const cleanName = file.name.replace(/\.pdf$/i, "");
-          const tagMatch = fullText.match(/(?:Tag(?:\s*No)?|PSV|SV|PRV)[:\s#-]*([A-Z0-9_-]{3,20})/i);
-          const serialMatch = fullText.match(/(?:Seri(?:\s*No)?|Serial(?:\s*No)?|S\/N)[:\s#-]*([A-Z0-9_-]{3,25})/i);
-          const setPMatch = fullText.match(/(?:Set\s*(?:Bas[ıi]nc[ıi]|Pressure)|P_?set)[:\s]*([0-9]+(?:[.,][0-9]+)?)\s*bar/i);
-          const openPMatch = fullText.match(/(?:A[çc]ma\s*(?:Bas[ıi]nc[ıi]|Pressure)|Opening)[:\s]*([0-9]+(?:[.,][0-9]+)?)\s*bar/i);
-
-          const tagNo = tagMatch ? tagMatch[1].trim() : cleanName.slice(0, 24);
-          const serialNo = serialMatch ? serialMatch[1].trim() : cleanName;
-          const setPressure = setPMatch ? parseFloat(setPMatch[1].replace(",", ".")) : 0;
-          const openingPressure = openPMatch ? parseFloat(openPMatch[1].replace(",", ".")) : setPressure;
+          const parsed = parseSerkonReportText(fullText, file.name);
+          const customerInfo = await getOrCreateCustomerByName(parsed.companyName);
 
           const existingValve = valves.find(v =>
-            (v.tagNo && v.tagNo.toLowerCase() === tagNo.toLowerCase()) ||
-            (v.serialNo && v.serialNo.toLowerCase() === serialNo.toLowerCase())
+            (v.tagNo && v.tagNo.toLowerCase() === parsed.tagNo.toLowerCase()) ||
+            (v.serialNo && v.serialNo.toLowerCase() === parsed.serialNo.toLowerCase())
           );
 
+          const nextValveStatus = parsed.result === "Geçti" ? "Uygun" : "Bakım Gerekli";
           let valveId = existingValve ? existingValve.id : null;
+
           if (!existingValve) {
             const vRef = await addDoc(valvesCol, {
-              customerId: null,
-              customerName: "",
-              tagNo,
-              serialNo,
-              brandModel: "",
-              location: "PDF Aktarım",
-              setPressure,
+              customerId: customerInfo.customerId,
+              customerName: customerInfo.customerName,
+              tagNo: parsed.tagNo,
+              serialNo: parsed.serialNo,
+              brandModel: parsed.brandModel,
+              location: parsed.location,
+              setPressure: parsed.setPressure,
               seatDiameter: null,
-              connectionSize: "",
-              status: "Uygun",
+              connectionSize: parsed.connectionSize,
+              status: nextValveStatus,
               priority: "Normal",
-              lastTestDate: todayISO(),
-              nextTestDate: "",
+              lastTestDate: parsed.testDate,
+              nextTestDate: parsed.nextDateTest,
               notes: `PDF dosyasından aktarıldı: ${file.name}`,
               createdAt: serverTimestamp(),
               updatedAt: serverTimestamp()
@@ -1539,29 +1664,44 @@
             valveId = vRef.id;
           } else {
             await updateDoc(doc(db, "valves", valveId), {
-              lastTestDate: todayISO(),
+              customerId: customerInfo.customerId || existingValve.customerId || null,
+              customerName: customerInfo.customerName || existingValve.customerName || "",
+              brandModel: parsed.brandModel || existingValve.brandModel || "",
+              connectionSize: parsed.connectionSize || existingValve.connectionSize || "",
+              location: parsed.location || existingValve.location || "",
+              setPressure: parsed.setPressure || existingValve.setPressure || 0,
+              lastTestDate: parsed.testDate,
+              nextTestDate: parsed.nextDateTest || existingValve.nextTestDate || "",
+              status: nextValveStatus,
               updatedAt: serverTimestamp()
             });
           }
 
           await addDoc(testsCol, {
-            customerId: existingValve?.customerId || null,
-            customerName: existingValve?.customerName || "",
+            customerId: customerInfo.customerId || existingValve?.customerId || null,
+            customerName: customerInfo.customerName || existingValve?.customerName || "",
             valveId,
-            valveTag: tagNo,
-            valveLocation: existingValve?.location || "PDF Aktarım",
-            valveSetPressure: setPressure,
+            valveTag: parsed.tagNo,
+            valveLocation: parsed.location || existingValve?.location || "PDF Aktarım",
+            valveSetPressure: parsed.setPressure || existingValve?.setPressure || 0,
             environment: "Saha",
-            date: todayISO(),
+            date: parsed.testDate,
             technician: getCurrentTechName(),
             technicianUid: currentUser.uid,
-            linePressure: null,
+            linePressure: parsed.linePressure,
             appliedForce: null,
-            openingPressure,
+            openingPressure: parsed.openingPressure,
             closingPressure: null,
-            deviationPct: setPressure ? ((openingPressure - setPressure) / setPressure) * 100 : null,
+            test1Pressure: parsed.test1Pressure,
+            test2Pressure: parsed.test2Pressure,
+            averageSetPressure: parsed.averageSetPressure,
+            nextDateTest: parsed.nextDateTest,
+            overallResult: parsed.result,
+            deviationPct: parsed.setPressure && parsed.openingPressure != null
+              ? ((parsed.openingPressure - parsed.setPressure) / parsed.setPressure) * 100
+              : null,
             seatOperation: "Sızdırmazlık Uygun",
-            result: "Geçti",
+            result: parsed.result,
             notes: `Kaynak PDF: ${file.name}`,
             createdAt: serverTimestamp()
           });
