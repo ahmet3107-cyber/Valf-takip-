@@ -54,7 +54,7 @@
     body.portal-mode .admin-only { display: none !important; }
     /* Giriş yapmamış kullanıcılar için yazma butonlarını gizle */
     body:not(.auth-logged-in) .auth-required { display: none !important; }
-    /* Sadece Yönetici (ahmet.karamemis@ahmet.com) görebilir */
+    /* Sadece Yönetici görebilir */
     body:not(.is-admin) .super-admin-only { display: none !important; }
     /* Sadece giriş yapmış Teknisyenler (yönetici olmayanlar) görebilir */
     body.is-admin .tech-only { display: none !important; }
@@ -1276,9 +1276,9 @@
           <h4 class="text-xs font-bold text-slate-400">Test Geçmişi (${vTests.length})</h4>
           ${vTests.length ? vTests.map(t => `
             <div class="bg-slate-900/70 border border-slate-700 rounded-xl p-3 text-xs space-y-1">
-              <div class="flex justify-between font-bold"><span>${t.date} • ${t.environment}</span><span class="${t.result === "Geçti" ? "text-emerald-400" : "text-red-400"}">${t.result}</span></div>
+              <div class="flex justify-between font-bold"><span>${t.date} • ${t.environment}</span><span class="${t.result === "Geçti" ? "text-emerald-400" : "text-red-400"}">${escapeHtml(t.overallResult || t.result)}</span></div>
               <p class="text-slate-300">Açma: <b class="text-orange-400">${t.openingPressure ?? "—"} bar</b>${t.test1Pressure != null ? ` • Test 1: ${t.test1Pressure} bar` : ""}${t.test2Pressure != null ? ` • Test 2: ${t.test2Pressure} bar` : ""}${t.test3Pressure != null ? ` • Test 3: ${t.test3Pressure} bar` : ""}${t.averageSetPressure != null ? ` • Ort: ${t.averageSetPressure} bar` : ""}</p>
-              <p class="text-slate-400">Pulling Force: ${t.appliedForce != null ? `${t.appliedForce} N` : "—"} • Hat Basıncı: ${t.linePressure != null ? `${t.linePressure} bar` : "—"} • Sonraki Test: ${t.nextDateTest || "—"} • Teknisyen: ${escapeHtml(t.technician || "—")}</p>
+              <p class="text-slate-400">Pulling Force: ${t.appliedForce != null ? `${t.appliedForce} N` : "—"} • Hat Basıncı: ${t.linePressure != null ? `${t.linePressure} bar` : "—"} • Sonraki Test: ${escapeHtml(t.nextDateTest || "—")} • Teknisyen: ${escapeHtml(t.technician || "—")}</p>
             </div>`).join("") : `<p class="text-xs text-slate-500">Test kaydı yok.</p>`}
         </div>`;
       document.getElementById("modal-valve-detail").classList.remove("hidden");
@@ -1288,6 +1288,14 @@
     function populateTestValveDropdown() {
       const sel = document.getElementById("t-valve");
       sel.innerHTML = `<option value="">Valf seçiniz...</option>` + valves.map(v => `<option value="${v.id}">${escapeHtml(v.tagNo)} — ${escapeHtml(v.location)} (${v.setPressure} bar)</option>`).join("");
+    }
+
+    function isDuplicateTestRecord(valveId, dateStr, openingPressure) {
+      return tests.some(t =>
+        t.valveId === valveId &&
+        t.date === dateStr &&
+        Number(t.openingPressure) === Number(openingPressure)
+      );
     }
 
     document.getElementById("btn-add-test").addEventListener("click", () => {
@@ -1305,8 +1313,13 @@
       const v = valves.find(x => x.id === document.getElementById("t-valve").value);
       if (!v) return;
       const openP = parseFloat(document.getElementById("t-openp").value);
-      const devPct = v.setPressure ? ((openP - v.setPressure) / v.setPressure) * 100 : null;
       const dateStr = document.getElementById("t-date").value;
+
+      if (isDuplicateTestRecord(v.id, dateStr, openP)) {
+        return showToast("Bu valf için aynı tarih ve açma basıncıyla test kaydı zaten mevcut.", "error");
+      }
+
+      const devPct = v.setPressure ? ((openP - v.setPressure) / v.setPressure) * 100 : null;
       const resultStr = document.getElementById("t-result").value;
       const lineP = document.getElementById("t-linep").value ? parseFloat(document.getElementById("t-linep").value) : null;
       const pullForce = document.getElementById("t-force").value ? parseFloat(document.getElementById("t-force").value) : null;
@@ -1683,7 +1696,7 @@
 
     document.getElementById("btn-print-report").addEventListener("click", () => window.print());
 
-    // Yardımcı Fonksiyonlar: Tarih, Sayı & Sıkı Ayrıştırma
+    // Yardımcı Fonksiyonlar: Tarih, Sayı, Ortam & Sıkı Ayrıştırma
     function parseNum(val) {
       if (val == null) return null;
       const cleaned = String(val).replace(",", ".").trim();
@@ -1714,13 +1727,35 @@
       return "Geçti";
     }
 
+    function detectEnvironmentFromText(text) {
+      const lower = String(text || "").toLowerCase();
+      if (lower.includes("test stand") || lower.includes("lapping") || lower.includes("revizyon") || lower.includes("atölye") || lower.includes("atolye")) {
+        return "Atölye";
+      }
+      if (lower.includes("preventest") || lower.includes("load cell") || lower.includes("evt")) {
+        return "Saha";
+      }
+      return "Saha";
+    }
+
     function cleanShortField(val, maxLen) {
       if (!val) return "";
       return String(val).replace(/\s+/g, " ").trim().slice(0, maxLen);
     }
 
+    function cleanCompanyName(raw) {
+      if (!raw) return "";
+      let s = String(raw).replace(/\s+/g, " ").trim();
+      s = s.split(/\b(?:Found\s+set\s+pressure|Average\s+set\s+pressure|Load\s+cell|Overall\s+result|Line\s+pressure|Expected\s+set\s+pressure|Location|Test\s+date|Next\s+Date|Job\s+No)\b/i)[0].trim();
+      const legalMatch = s.match(/^(.*?\b(?:A\.?Ş\.?|LTD\.?\s*ŞTİ\.?|A\.?S\.?))/i);
+      if (legalMatch) {
+        s = legalMatch[1].trim();
+      }
+      return s.slice(0, 70);
+    }
+
     async function getOrCreateCustomerByName(companyName) {
-      const clean = cleanShortField(companyName, 80);
+      const clean = cleanCompanyName(companyName);
       if (!clean) return { customerId: null, customerName: "" };
 
       const lower = clean.toLowerCase();
@@ -1770,7 +1805,7 @@
       const typeMatch = normalizedText.match(/\bType\b\s*[:\-|]*\s*([A-Z0-9\s\-./]{2,20}?)(?=\s+(?:Make|Size|Company|Location|Test|Expected|Line|Process|Unit|Load|Overall|\||$))/i);
       const sizeMatch = normalizedText.match(/\bSize\b\s*[:\-|]*\s*([A-Z0-9\s\-./]{1,12}?)(?=\s+(?:Make|Type|Company|Location|Test|Expected|Line|Process|Unit|Load|Overall|\||$))/i);
 
-      const companyMatch = normalizedText.match(/Company\s*name\s*[:\-|]*\s*([A-Za-zÇĞİÖŞÜçğıöşü0-9\s.,&/-]{3,65}?)(?=\s+(?:Location|Test\s*date|Next\s*Date|Job\s*No|Valve\s*data|Test\s*parameters|Expected\s*set\s*pressure|Found\s*set\s*pressure|Average\s*set\s*pressure|Line\s*pressure|Load\s*cell|Overall\s*result|\||$))/i);
+      const companyMatch = normalizedText.match(/Company\s*name\s*[:\-|]*\s*([A-Za-zÇĞİÖŞÜçğıöşü0-9\s.,&/-]{3,75}?)(?=\s+(?:Location|Test\s*date|Next\s*Date|Job\s*No|Valve\s*data|Test\s*parameters|Expected\s*set\s*pressure|Found\s*set\s*pressure|Average\s*set\s*pressure|Line\s*pressure|Load\s*cell|Overall\s*result|\||$))/i);
       const unitLocMatch = normalizedText.match(/Unit\s*location\s*[:\-|]*\s*([A-Za-zÇĞİÖŞÜçğıöşü0-9\s.,&/-]{2,45}?)(?=\s+(?:Test\s*1|Test\s*2|Test\s*3|Average|Overall|Tolerance|Load\s*cell|Found\s*set\s*pressure|\||$))/i);
       const locMatch = normalizedText.match(/(?:^|\s)Location\s*[:\-|]*\s*([A-Za-zÇĞİÖŞÜçğıöşü0-9\s.,&/-]{2,40}?)(?=\s+(?:Test\s*date|Next\s*Date|Job\s*No|Company|Valve\s*data|Expected\s*set\s*pressure|Found\s*set\s*pressure|\||$))/i);
 
@@ -1788,7 +1823,7 @@
 
       const brandModel = cleanShortField([makeMatch?.[1], typeMatch?.[1]].map(x => cleanShortField(x, 22)).filter(Boolean).join(" / "), 42);
       const connectionSize = cleanShortField(sizeMatch?.[1] || "", 12);
-      const companyName = cleanShortField(companyMatch?.[1] || "", 65);
+      const companyName = cleanCompanyName(companyMatch?.[1] || "");
       const location = cleanShortField(unitLocMatch?.[1] || locMatch?.[1] || "PDF Aktarım", 40);
       const testDate = testDateMatch ? normalizeDateStr(testDateMatch[1]) : todayISO();
       const nextDateTest = nextDateMatch ? normalizeDateStr(nextDateMatch[1]) : "";
@@ -1813,6 +1848,7 @@
 
       const openingPressure = averageSetPressure ?? test1Pressure ?? test2Pressure ?? test3Pressure ?? setPressure;
       const result = overallMatch ? normalizeResultStr(overallMatch[1]) : "Geçti";
+      const environment = detectEnvironmentFromText(normalizedText);
 
       return {
         tagNo,
@@ -1831,7 +1867,8 @@
         appliedForce,
         averageSetPressure,
         openingPressure,
-        result
+        result,
+        environment
       };
     }
 
@@ -1882,6 +1919,7 @@
       statusBox.textContent = `${files.length} PDF dosyası okunuyor...`;
 
       let importedCount = 0;
+      let skippedCount = 0;
 
       for (const file of files) {
         try {
@@ -1941,6 +1979,11 @@
             });
           }
 
+          if (isDuplicateTestRecord(valveId, parsed.testDate, parsed.openingPressure)) {
+            skippedCount++;
+            continue;
+          }
+
           await addDoc(testsCol, {
             customerId: customerInfo.customerId || existingValve?.customerId || null,
             customerName: customerInfo.customerName || existingValve?.customerName || "",
@@ -1948,7 +1991,7 @@
             valveTag: parsed.tagNo,
             valveLocation: parsed.location || existingValve?.location || "PDF Aktarım",
             valveSetPressure: parsed.setPressure || existingValve?.setPressure || 0,
-            environment: "Saha",
+            environment: parsed.environment,
             date: parsed.testDate,
             technician: getCurrentTechName(),
             technicianUid: currentUser.uid,
@@ -1978,7 +2021,7 @@
       }
 
       statusBox.className = "rounded-xl p-3 text-xs font-semibold bg-emerald-950/80 text-emerald-200 border border-emerald-500/40";
-      statusBox.textContent = `${importedCount} / ${files.length} PDF dosyası işlendi ve aktarıldı.`;
+      statusBox.textContent = `${importedCount} yeni kayıt aktarıldı${skippedCount ? `, ${skippedCount} mükerrer kayıt atlandı` : ""} (Toplam ${files.length} PDF).`;
       showToast(`${importedCount} PDF kaydı aktarıldı.`);
     });
   </script>
