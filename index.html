@@ -15,6 +15,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <!-- html2pdf.js CDN -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" defer></script>
+  <!-- pdf-lib CDN (Gerçek PDF dosyalarını ek dosya olarak gömmek için) -->
+  <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
   <!-- PDF.js CDN -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script>
@@ -200,8 +202,8 @@
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div class="flex items-center gap-2 overflow-x-auto pb-1">
           <button type="button" data-test-filter="ALL" class="test-filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-orange-500 text-white shrink-0 transition">Tüm Kayıtlar</button>
-          <button type="button" data-test-filter="Saha" class="test-filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700 shrink-0 transition">Saha (PreVenTest)</button>
-          <button type="button" data-test-filter="Atölye" class="test-filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700 shrink-0 transition">Atölye (Stand/Lapping)</button>
+          <button type="button" data-test-filter="Online Test" class="test-filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700 shrink-0 transition">Online Test</button>
+          <button type="button" data-test-filter="Atölye (Sabit Test Cihazı)" class="test-filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700 shrink-0 transition">Atölye (Sabit Test Cihazı)</button>
         </div>
 
         <div class="flex items-center gap-2">
@@ -335,7 +337,7 @@
           <div>
             <label class="block text-xs font-semibold text-slate-300 mb-1">Rapor Türü</label>
             <select id="report-mode" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm focus:border-orange-500 focus:outline-none">
-              <option value="customer">Müşteri Bazlı PDF Raporu (Her Müşteriye Ayrı Dosya)</option>
+              <option value="customer">Müşteri Bazlı PDF Raporu (Her Müşteriye Ayrı Dosya + Orijinal PDF)</option>
               <option value="test">Tekil Test / Kalibrasyon Raporu</option>
               <option value="valve">Valf Geçmişi Özet Raporu</option>
             </select>
@@ -456,22 +458,27 @@
       <div class="flex items-center justify-between border-b border-slate-700 pb-3">
         <div>
           <h3 class="text-base font-bold text-white">Müşteri Yönetimi &amp; Takip Linkleri</h3>
-          <p class="text-[11px] text-slate-400">Her müşteri için özel salt okunur takip linki oluşturun</p>
+          <p class="text-[11px] text-slate-400">Müşteri ekleyin, düzenleyin veya özel salt okunur takip linki oluşturun</p>
         </div>
         <button type="button" class="close-modal text-slate-400 hover:text-white p-1.5" data-close="modal-customers">✕</button>
       </div>
       <form id="form-customer" class="bg-slate-900/70 border border-slate-700 rounded-xl p-3.5 space-y-2.5">
+        <input type="hidden" id="c-edit-id" />
+        <div class="flex items-center justify-between">
+          <span id="c-form-title" class="text-xs font-bold text-sky-300">Yeni Müşteri Ekle</span>
+          <button type="button" id="btn-cancel-edit-customer" class="hidden text-[11px] text-slate-400 hover:text-white underline">Düzenlemeyi İptal Et</button>
+        </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <div>
             <label class="block text-xs font-semibold text-slate-300 mb-1">Müşteri / Firma Ünvanı *</label>
-            <input id="c-name" type="text" required placeholder="Örn: Bilgin Güç Santralleri" class="w-full px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 text-white text-sm" />
+            <input id="c-name" type="text" required placeholder="Örn: Bilgin Güç Santralleri Enerji Üretim A.Ş" class="w-full px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 text-white text-sm" />
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-300 mb-1">Yetkili / İletişim</label>
             <input id="c-contact" type="text" placeholder="Örn: Yetkili Adı / Tel" class="w-full px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 text-white text-sm" />
           </div>
         </div>
-        <button type="submit" class="w-full py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs transition">+ Yeni Müşteri Ekle</button>
+        <button id="btn-save-customer" type="submit" class="w-full py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs transition">+ Yeni Müşteri Ekle</button>
       </form>
       <div id="customer-list" class="space-y-2"></div>
     </div>
@@ -592,10 +599,10 @@
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-semibold text-slate-300 mb-1">Ortam *</label>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Test Yöntemi / Ortam *</label>
             <select id="t-env" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm">
-              <option value="Saha">Saha (PreVenTest)</option>
-              <option value="Atölye">Atölye (Test Standı / Lapping)</option>
+              <option value="Online Test">Online Test (PreVenTest / Saha)</option>
+              <option value="Atölye (Sabit Test Cihazı)">Atölye (Sabit Test Cihazı)</option>
             </select>
           </div>
           <div>
@@ -665,8 +672,8 @@
         <button type="button" class="close-modal text-slate-400 hover:text-white p-1.5" data-close="modal-import">✕</button>
       </div>
       <div class="bg-slate-900/70 border border-sky-500/40 rounded-xl p-4 space-y-3">
-        <h4 class="text-sm font-bold text-sky-400">EVT / PreVenTest PDF Raporu Oku</h4>
-        <p class="text-[11px] text-slate-400">Company name, Tag no., Serial no., Set/Test 1/Test 2/Test 3/Average basınçları, Pulling force (N), Line pressure, Next Date Test ve Overall result otomatik işlenir.</p>
+        <h4 class="text-sm font-bold text-sky-400">EVT / PreVenTest &amp; Atölye PDF Raporu Oku</h4>
+        <p class="text-[11px] text-slate-400">Online Test / Atölye (Sabit Test Cihazı) ayrımı yapılır; orijinal PDF dosyaları müşteri PDF raporuna gömülür.</p>
         <input id="import-pdf-files" type="file" accept=".pdf,application/pdf" multiple class="w-full text-xs text-slate-300" />
         <button id="btn-import-pdf" type="button" class="w-full py-2.5 px-4 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-sm">PDF Raporlarını Oku ve Aktar</button>
       </div>
@@ -742,6 +749,9 @@
 
     let currentUser = null;
     let customers = [], valves = [], tests = [], approvals = [];
+    // İçe aktarılan orijinal PDF baytlarını oturum boyunca saklar (fileName -> ArrayBuffer)
+    const importedPdfBytesMap = new Map();
+
     let activeValveFilter = "ALL", activePriorityFilter = "ALL";
     let activeCustomerFilter = portalCustomerId || "ALL";
     let activeTestFilter = "ALL", activeTestCustomerFilter = portalCustomerId || "ALL";
@@ -1029,8 +1039,19 @@
       }));
     }
 
-    // Customers
+    // Customers (Ekle, Düzenle, Sil ve Takip Linki)
+    function resetCustomerForm() {
+      document.getElementById("form-customer").reset();
+      document.getElementById("c-edit-id").value = "";
+      document.getElementById("c-form-title").textContent = "Yeni Müşteri Ekle";
+      document.getElementById("btn-save-customer").textContent = "+ Yeni Müşteri Ekle";
+      document.getElementById("btn-cancel-edit-customer").classList.add("hidden");
+    }
+
+    document.getElementById("btn-cancel-edit-customer").addEventListener("click", resetCustomerForm);
+
     document.getElementById("btn-customers-modal").addEventListener("click", () => {
+      resetCustomerForm();
       renderCustomerList();
       document.getElementById("modal-customers").classList.remove("hidden");
     });
@@ -1038,22 +1059,63 @@
     document.getElementById("form-customer").addEventListener("submit", async (e) => {
       e.preventDefault();
       if (!currentUser) return showToast("Lütfen önce giriş yapın.", "error");
+      const editId = document.getElementById("c-edit-id").value;
+      const newName = document.getElementById("c-name").value.trim();
+      const newContact = document.getElementById("c-contact").value.trim();
+      if (!newName) return;
+
       try {
-        await addDoc(customersCol, {
-          name: document.getElementById("c-name").value.trim(),
-          contact: document.getElementById("c-contact").value.trim(),
-          createdAt: serverTimestamp()
-        });
-        document.getElementById("form-customer").reset();
-        showToast("Müşteri eklendi.");
+        if (editId) {
+          await updateDoc(doc(db, "customers", editId), {
+            name: newName,
+            contact: newContact,
+            updatedAt: serverTimestamp()
+          });
+          const relatedValves = valves.filter(v => v.customerId === editId);
+          for (const v of relatedValves) {
+            await updateDoc(doc(db, "valves", v.id), { customerName: newName, updatedAt: serverTimestamp() });
+          }
+          const relatedTests = tests.filter(t => t.customerId === editId);
+          for (const t of relatedTests) {
+            await updateDoc(doc(db, "tests", t.id), { customerName: newName });
+          }
+          resetCustomerForm();
+          showToast("Müşteri bilgisi güncellendi.");
+        } else {
+          await addDoc(customersCol, {
+            name: newName,
+            contact: newContact,
+            createdAt: serverTimestamp()
+          });
+          resetCustomerForm();
+          showToast("Müşteri eklendi.");
+        }
       } catch { showToast("Yetki hatası veya bağlantı sorunu.", "error"); }
     });
 
     function renderCustomerDropdowns() {
+      const prevValveFilter = activeCustomerFilter;
+      const prevTestFilter = activeTestCustomerFilter;
       const opts = customers.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join("");
       document.getElementById("v-customer").innerHTML = `<option value="">Müşteri seçiniz (Opsiyonel)...</option>` + opts;
-      document.getElementById("valve-customer-filter").innerHTML = `<option value="ALL">Tüm Müşteriler</option>` + opts;
-      document.getElementById("test-customer-filter").innerHTML = `<option value="ALL">Tüm Müşteriler</option>` + opts;
+
+      const vSel = document.getElementById("valve-customer-filter");
+      vSel.innerHTML = `<option value="ALL">Tüm Müşteriler</option>` + opts;
+      if (prevValveFilter && Array.from(vSel.options).some(o => o.value === prevValveFilter)) {
+        vSel.value = prevValveFilter;
+      } else {
+        activeCustomerFilter = "ALL";
+        vSel.value = "ALL";
+      }
+
+      const tSel = document.getElementById("test-customer-filter");
+      tSel.innerHTML = `<option value="ALL">Tüm Müşteriler</option>` + opts;
+      if (prevTestFilter && Array.from(tSel.options).some(o => o.value === prevTestFilter)) {
+        tSel.value = prevTestFilter;
+      } else {
+        activeTestCustomerFilter = "ALL";
+        tSel.value = "ALL";
+      }
     }
 
     function renderCustomerList() {
@@ -1064,13 +1126,26 @@
         const shareUrl = `${baseUrl}?musteri=${c.id}`;
         return `
           <div class="bg-slate-900/70 border border-slate-700 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div class="min-w-0"><p class="text-sm font-bold text-white truncate">${escapeHtml(c.name)}</p>${c.contact ? `<p class="text-[11px] text-slate-400 truncate">${escapeHtml(c.contact)}</p>` : ""}</div>
-            <div class="flex items-center gap-1.5 shrink-0">
+            <div class="min-w-0"><p class="text-sm font-bold text-white break-words">${escapeHtml(c.name)}</p>${c.contact ? `<p class="text-[11px] text-slate-400 truncate">${escapeHtml(c.contact)}</p>` : ""}</div>
+            <div class="flex items-center gap-1.5 shrink-0 flex-wrap">
+              <button type="button" class="edit-customer px-2.5 py-1.5 rounded-lg bg-orange-500/15 text-orange-300 border border-orange-500/30 text-xs font-semibold" data-id="${c.id}">Düzenle</button>
               <button type="button" class="copy-portal-link px-2.5 py-1.5 rounded-lg bg-sky-500/15 text-sky-300 border border-sky-500/30 text-xs font-semibold" data-url="${shareUrl}">Linki Kopyala</button>
               <button type="button" class="super-admin-only delete-customer px-2 py-1.5 rounded-lg bg-red-500/10 text-red-400 text-xs font-semibold" data-id="${c.id}">Sil</button>
             </div>
           </div>`;
       }).join("");
+
+      box.querySelectorAll(".edit-customer").forEach(b => b.addEventListener("click", () => {
+        const cust = customers.find(x => x.id === b.dataset.id);
+        if (!cust) return;
+        document.getElementById("c-edit-id").value = cust.id;
+        document.getElementById("c-name").value = cust.name || "";
+        document.getElementById("c-contact").value = cust.contact || "";
+        document.getElementById("c-form-title").textContent = "Müşteri Bilgisini Düzenle";
+        document.getElementById("btn-save-customer").textContent = "Değişiklikleri Kaydet";
+        document.getElementById("btn-cancel-edit-customer").classList.remove("hidden");
+        document.getElementById("c-name").focus();
+      }));
 
       box.querySelectorAll(".copy-portal-link").forEach(b => b.addEventListener("click", () => {
         navigator.clipboard.writeText(b.dataset.url).then(() => showToast("Müşteri takip linki kopyalandı!"));
@@ -1276,7 +1351,7 @@
           <h4 class="text-xs font-bold text-slate-400">Test Geçmişi (${vTests.length})</h4>
           ${vTests.length ? vTests.map(t => `
             <div class="bg-slate-900/70 border border-slate-700 rounded-xl p-3 text-xs space-y-1">
-              <div class="flex justify-between font-bold"><span>${t.date} • ${t.environment}</span><span class="${t.result === "Geçti" ? "text-emerald-400" : "text-red-400"}">${escapeHtml(t.overallResult || t.result)}</span></div>
+              <div class="flex justify-between font-bold"><span>${t.date} • ${escapeHtml(t.environment)}</span><span class="${t.result === "Geçti" ? "text-emerald-400" : "text-red-400"}">${escapeHtml(t.overallResult || t.result)}</span></div>
               <p class="text-slate-300">Açma: <b class="text-orange-400">${t.openingPressure ?? "—"} bar</b>${t.test1Pressure != null ? ` • Test 1: ${t.test1Pressure} bar` : ""}${t.test2Pressure != null ? ` • Test 2: ${t.test2Pressure} bar` : ""}${t.test3Pressure != null ? ` • Test 3: ${t.test3Pressure} bar` : ""}${t.averageSetPressure != null ? ` • Ort: ${t.averageSetPressure} bar` : ""}</p>
               <p class="text-slate-400">Pulling Force: ${t.appliedForce != null ? `${t.appliedForce} N` : "—"} • Hat Basıncı: ${t.linePressure != null ? `${t.linePressure} bar` : "—"} • Sonraki Test: ${escapeHtml(t.nextDateTest || "—")} • Teknisyen: ${escapeHtml(t.technician || "—")}</p>
             </div>`).join("") : `<p class="text-xs text-slate-500">Test kaydı yok.</p>`}
@@ -1463,7 +1538,7 @@
       });
     });
 
-    // Reports & Customer-Based Separate PDF Export
+    // Reports & Customer-Based Separate PDF Export + Original PDF Attachment
     function getCustomerGroupsForReport() {
       const map = new Map();
 
@@ -1472,7 +1547,8 @@
           key: c.id,
           customerName: c.name,
           valves: [],
-          tests: []
+          tests: [],
+          sourcePdfNames: new Set()
         });
       });
 
@@ -1480,7 +1556,7 @@
         const name = (v.customerName || getCustomerNameById(v.customerId) || "Firma Belirtilmemiş").trim();
         const key = v.customerId || `name:${name.toLowerCase()}`;
         if (!map.has(key)) {
-          map.set(key, { key, customerName: name, valves: [], tests: [] });
+          map.set(key, { key, customerName: name, valves: [], tests: [], sourcePdfNames: new Set() });
         }
         map.get(key).valves.push(v);
       });
@@ -1489,15 +1565,18 @@
         const name = (t.customerName || getCustomerNameById(t.customerId) || "Firma Belirtilmemiş").trim();
         const key = t.customerId || `name:${name.toLowerCase()}`;
         if (!map.has(key)) {
-          map.set(key, { key, customerName: name, valves: [], tests: [] });
+          map.set(key, { key, customerName: name, valves: [], tests: [], sourcePdfNames: new Set() });
         }
-        map.get(key).tests.push(t);
+        const grp = map.get(key);
+        grp.tests.push(t);
+        if (t.sourcePdfName) grp.sourcePdfNames.add(t.sourcePdfName);
       });
 
       return Array.from(map.values()).filter(g => g.valves.length > 0 || g.tests.length > 0);
     }
 
     function buildCustomerReportHtml(group) {
+      const pdfList = Array.from(group.sourcePdfNames || []);
       const valveRows = group.valves.map(v => `
         <tr class="border-b border-slate-200">
           <td class="py-1.5 pr-2 font-bold">${escapeHtml(v.tagNo || "—")}</td>
@@ -1512,6 +1591,7 @@
       const testRows = group.tests.map(t => `
         <tr class="border-b border-slate-200">
           <td class="py-1.5 pr-2 font-bold">${escapeHtml(t.valveTag || "—")}</td>
+          <td class="py-1.5 px-2">${escapeHtml(t.environment || "—")}</td>
           <td class="py-1.5 px-2">${escapeHtml(t.date || "—")}</td>
           <td class="py-1.5 px-2">${t.test1Pressure != null ? `${t.test1Pressure} bar` : "—"}</td>
           <td class="py-1.5 px-2">${t.test2Pressure != null ? `${t.test2Pressure} bar` : "—"}</td>
@@ -1529,6 +1609,7 @@
             <div>
               <h2 class="text-lg font-extrabold tracking-tight">MÜŞTERİ EMNİYET VALFİ TEST RAPORU</h2>
               <p class="text-xs text-slate-600 mt-0.5"><b>Müşteri / Firma:</b> ${escapeHtml(group.customerName)}</p>
+              ${pdfList.length ? `<p class="text-[11px] text-slate-600 mt-0.5"><b>Eklenen Orijinal PDF Dosyaları:</b> ${escapeHtml(pdfList.join(", "))}</p>` : ""}
             </div>
             <p class="text-xs text-slate-600"><b>Tarih:</b> ${todayISO()}</p>
           </div>
@@ -1556,19 +1637,20 @@
             <table class="w-full text-[10px] border-collapse">
               <thead>
                 <tr class="border-b border-slate-400 text-left bg-slate-100">
-                  <th class="py-1.5 pr-1.5">Tag No</th>
-                  <th class="py-1.5 px-1.5">Tarih</th>
-                  <th class="py-1.5 px-1.5">Test 1</th>
-                  <th class="py-1.5 px-1.5">Test 2</th>
-                  <th class="py-1.5 px-1.5">Test 3</th>
-                  <th class="py-1.5 px-1.5">Average</th>
-                  <th class="py-1.5 px-1.5">Pull Force</th>
-                  <th class="py-1.5 px-1.5">Line P</th>
-                  <th class="py-1.5 px-1.5">Next Date</th>
-                  <th class="py-1.5 pl-1.5">Sonuç</th>
+                  <th class="py-1.5 pr-1">Tag No</th>
+                  <th class="py-1.5 px-1">Yöntem</th>
+                  <th class="py-1.5 px-1">Tarih</th>
+                  <th class="py-1.5 px-1">Test 1</th>
+                  <th class="py-1.5 px-1">Test 2</th>
+                  <th class="py-1.5 px-1">Test 3</th>
+                  <th class="py-1.5 px-1">Average</th>
+                  <th class="py-1.5 px-1">Pull Force</th>
+                  <th class="py-1.5 px-1">Line P</th>
+                  <th class="py-1.5 px-1">Next Date</th>
+                  <th class="py-1.5 pl-1">Sonuç</th>
                 </tr>
               </thead>
-              <tbody>${testRows || `<tr><td colspan="10" class="py-2 text-slate-500">Test kaydı yok.</td></tr>`}</tbody>
+              <tbody>${testRows || `<tr><td colspan="11" class="py-2 text-slate-500">Test kaydı yok.</td></tr>`}</tbody>
             </table>
           </div>
         </div>`;
@@ -1624,7 +1706,7 @@
       if (mode === "test") {
         const t = tests.find(x => x.id === id);
         if (!t) return;
-        box.innerHTML = `<div class="text-left space-y-4"><h2 class="text-lg font-extrabold border-b-2 border-slate-900 pb-2">EMNİYET VALFİ TEST RAPORU</h2><p class="text-xs"><b>Firma:</b> ${escapeHtml(t.customerName || "—")} | <b>Tag:</b> ${escapeHtml(t.valveTag)} | <b>Tarih:</b> ${t.date}</p><p class="text-xs"><b>Test 1:</b> ${t.test1Pressure ?? "—"} bar | <b>Test 2:</b> ${t.test2Pressure ?? "—"} bar | <b>Test 3:</b> ${t.test3Pressure ?? "—"} bar | <b>Ort:</b> ${t.averageSetPressure ?? t.openingPressure} bar</p><p class="text-xs"><b>Pulling Force:</b> ${t.appliedForce != null ? `${t.appliedForce} N` : "—"} | <b>Hat:</b> ${t.linePressure ?? "—"} bar | <b>Sonraki Test:</b> ${escapeHtml(t.nextDateTest || "—")} | <b>Sonuç:</b> ${escapeHtml(t.overallResult || t.result)}</p></div>`;
+        box.innerHTML = `<div class="text-left space-y-4"><h2 class="text-lg font-extrabold border-b-2 border-slate-900 pb-2">EMNİYET VALFİ TEST RAPORU</h2><p class="text-xs"><b>Firma:</b> ${escapeHtml(t.customerName || "—")} | <b>Tag:</b> ${escapeHtml(t.valveTag)} | <b>Yöntem:</b> ${escapeHtml(t.environment || "—")} | <b>Tarih:</b> ${t.date}</p><p class="text-xs"><b>Test 1:</b> ${t.test1Pressure ?? "—"} bar | <b>Test 2:</b> ${t.test2Pressure ?? "—"} bar | <b>Test 3:</b> ${t.test3Pressure ?? "—"} bar | <b>Ort:</b> ${t.averageSetPressure ?? t.openingPressure} bar</p><p class="text-xs"><b>Pulling Force:</b> ${t.appliedForce != null ? `${t.appliedForce} N` : "—"} | <b>Hat:</b> ${t.linePressure ?? "—"} bar | <b>Sonraki Test:</b> ${escapeHtml(t.nextDateTest || "—")} | <b>Sonuç:</b> ${escapeHtml(t.overallResult || t.result)}</p></div>`;
       } else {
         const v = valves.find(x => x.id === id);
         if (!v) return;
@@ -1635,7 +1717,43 @@
     document.getElementById("report-mode").addEventListener("change", populateReportSelector);
     document.getElementById("report-target").addEventListener("change", renderReportPreview);
 
-    async function exportSinglePdfFromHtml(htmlString, fileName) {
+    async function embedOriginalPdfsIntoBytes(generatedArrayBuffer, pdfFileNames) {
+      if (!window.PDFLib || !pdfFileNames || !pdfFileNames.length) {
+        return new Uint8Array(generatedArrayBuffer);
+      }
+      try {
+        const pdfDoc = await window.PDFLib.PDFDocument.load(generatedArrayBuffer);
+        for (const fname of pdfFileNames) {
+          const rawBytes = importedPdfBytesMap.get(fname);
+          if (rawBytes) {
+            await pdfDoc.attach(rawBytes, fname, {
+              mimeType: "application/pdf",
+              description: `Orijinal test raporu: ${fname}`,
+              creationDate: new Date(),
+              modificationDate: new Date()
+            });
+          }
+        }
+        return await pdfDoc.save();
+      } catch (err) {
+        console.warn("Orijinal PDF gömme sırasında uyarı:", err);
+        return new Uint8Array(generatedArrayBuffer);
+      }
+    }
+
+    function triggerDownloadUint8Array(uint8Arr, fileName) {
+      const blob = new Blob([uint8Arr], { type: "application/pdf" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+    }
+
+    async function exportSinglePdfFromHtml(htmlString, fileName, attachFileNames = []) {
       if (!window.html2pdf) {
         showToast("PDF kütüphanesi yüklenemedi.", "error");
         return;
@@ -1649,13 +1767,18 @@
       document.body.appendChild(tempWrapper);
 
       try {
-        await window.html2pdf().set({
+        const worker = window.html2pdf().set({
           margin: 6,
           filename: fileName,
           image: { type: "jpeg", quality: 0.98 },
           html2canvas: { scale: 2, useCORS: true },
           jsPDF: { unit: "mm", format: "a4", orientation: "portrait" }
-        }).from(tempWrapper).save();
+        }).from(tempWrapper).toPdf();
+
+        const pdfInstance = await worker.get("pdf");
+        const rawOut = pdfInstance.output("arraybuffer");
+        const finalBytes = await embedOriginalPdfsIntoBytes(rawOut, attachFileNames);
+        triggerDownloadUint8Array(finalBytes, fileName);
       } finally {
         tempWrapper.remove();
       }
@@ -1680,10 +1803,14 @@
           return;
         }
 
-        showToast(`${targets.length} müşteri için ayrı PDF hazırlanıyor...`, "info");
+        showToast(`${targets.length} müşteri için ayrı PDF ve orijinal PDF ekleri hazırlanıyor...`, "info");
         for (const grp of targets) {
           const safeName = sanitizeFileNamePart(grp.customerName);
-          await exportSinglePdfFromHtml(buildCustomerReportHtml(grp), `${safeName}_ValfRaporu_${todayISO()}.pdf`);
+          await exportSinglePdfFromHtml(
+            buildCustomerReportHtml(grp),
+            `${safeName}_ValfRaporu_${todayISO()}.pdf`,
+            Array.from(grp.sourcePdfNames || [])
+          );
         }
         showToast(`${targets.length} ayrı PDF dosyası indirildi.`);
         return;
@@ -1696,7 +1823,7 @@
 
     document.getElementById("btn-print-report").addEventListener("click", () => window.print());
 
-    // Yardımcı Fonksiyonlar: Tarih, Sayı, Ortam & Sıkı Ayrıştırma
+    // Yardımcı Fonksiyonlar: Tarih, Sayı, Test Yöntemi (Online vs Atölye Sabit Test Cihazı) & Sıkı Ayrıştırma
     function parseNum(val) {
       if (val == null) return null;
       const cleaned = String(val).replace(",", ".").trim();
@@ -1727,15 +1854,29 @@
       return "Geçti";
     }
 
-    function detectEnvironmentFromText(text) {
+    function detectTestEnvironment(text, parsedData = {}) {
       const lower = String(text || "").toLowerCase();
-      if (lower.includes("test stand") || lower.includes("lapping") || lower.includes("revizyon") || lower.includes("atölye") || lower.includes("atolye")) {
-        return "Atölye";
+      const workshopKeywords = [
+        "test bench", "test stand", "sabit test", "bench test",
+        "workshop", "atölye", "atolye", "lapping", "revizyon"
+      ];
+      if (workshopKeywords.some(k => lower.includes(k))) {
+        return "Atölye (Sabit Test Cihazı)";
       }
-      if (lower.includes("preventest") || lower.includes("load cell") || lower.includes("evt")) {
-        return "Saha";
+
+      const onlineKeywords = [
+        "preventest", "preven test", "pulling force", "line pressure",
+        "load cell", "evt", "online"
+      ];
+      if (
+        onlineKeywords.some(k => lower.includes(k)) ||
+        parsedData.appliedForce != null ||
+        parsedData.linePressure != null
+      ) {
+        return "Online Test";
       }
-      return "Saha";
+
+      return "Online Test";
     }
 
     function cleanShortField(val, maxLen) {
@@ -1848,7 +1989,7 @@
 
       const openingPressure = averageSetPressure ?? test1Pressure ?? test2Pressure ?? test3Pressure ?? setPressure;
       const result = overallMatch ? normalizeResultStr(overallMatch[1]) : "Geçti";
-      const environment = detectEnvironmentFromText(normalizedText);
+      const environment = detectTestEnvironment(normalizedText, { appliedForce, linePressure });
 
       return {
         tagNo,
@@ -1924,7 +2065,9 @@
       for (const file of files) {
         try {
           const buffer = await file.arrayBuffer();
-          const pdf = await window.pdfjsLib.getDocument({ data: buffer }).promise;
+          importedPdfBytesMap.set(file.name, new Uint8Array(buffer));
+
+          const pdf = await window.pdfjsLib.getDocument({ data: buffer.slice(0) }).promise;
           let fullText = "";
 
           for (let p = 1; p <= pdf.numPages; p++) {
@@ -1959,7 +2102,7 @@
               priority: "Normal",
               lastTestDate: parsed.testDate,
               nextTestDate: parsed.nextDateTest,
-              notes: `PDF dosyasından aktarıldı: ${file.name}`,
+              notes: `PDF dosyasından aktarıldı: ${file.name} (${parsed.environment})`,
               createdAt: serverTimestamp(),
               updatedAt: serverTimestamp()
             });
@@ -2005,12 +2148,13 @@
             averageSetPressure: parsed.averageSetPressure,
             nextDateTest: parsed.nextDateTest,
             overallResult: parsed.result,
+            sourcePdfName: file.name,
             deviationPct: parsed.setPressure && parsed.openingPressure != null
               ? ((parsed.openingPressure - parsed.setPressure) / parsed.setPressure) * 100
               : null,
             seatOperation: "Sızdırmazlık Uygun",
             result: parsed.result,
-            notes: `Kaynak PDF: ${file.name}`,
+            notes: `Kaynak PDF: ${file.name} (${parsed.environment})`,
             createdAt: serverTimestamp()
           });
 
