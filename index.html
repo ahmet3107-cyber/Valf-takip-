@@ -670,6 +670,13 @@
         <input id="import-pdf-files" type="file" accept=".pdf,application/pdf" multiple class="w-full text-xs text-slate-300" />
         <button id="btn-import-pdf" type="button" class="w-full py-2.5 px-4 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-sm">PDF Raporlarını Oku ve Aktar</button>
       </div>
+      <div class="super-admin-only bg-slate-900/50 border border-red-500/30 rounded-xl p-3.5 flex items-center justify-between gap-2">
+        <div>
+          <p class="text-xs font-bold text-red-300">Kayıtları Temizle</p>
+          <p class="text-[11px] text-slate-400">Tüm test ve valf kayıtlarını sıfırlar</p>
+        </div>
+        <button id="btn-clear-all-data" type="button" class="px-3 py-2 rounded-xl bg-red-600/20 hover:bg-red-600/30 text-red-300 border border-red-500/40 text-xs font-bold shrink-0">Tümünü Sil</button>
+      </div>
       <div id="import-status" class="hidden rounded-xl p-3 text-xs font-semibold"></div>
     </div>
   </div>
@@ -1733,41 +1740,56 @@
       return { customerId: ref.id, customerName: clean };
     }
 
+    function extractValidTagOrSerial(rawText, fileName) {
+      const forbidden = new Set(["COMPANY", "NAME", "LOCATION", "TEST", "DATE", "NEXT", "JOB", "NO", "TYPE", "MAKE", "SIZE", "VALVE", "DATA", "PARAMETERS", "RESULTS", "LINE", "PRESSURE", "FLUID", "UNIT", "LOAD", "CELL", "FOUND", "AVERAGE", "OVERALL", "RESULT", "PASSED", "FAILED"]);
+      const tagMatches = Array.from(rawText.matchAll(/Tag\s*no\.?\s*[:\-|]*\s*([A-Z0-9_-]{4,24})(?=\s|$|\|)/gi));
+      for (const m of tagMatches) {
+        const candidate = m[1].trim().toUpperCase();
+        if (!forbidden.has(candidate) && /\d/.test(candidate)) {
+          return candidate;
+        }
+      }
+      const serialMatches = Array.from(rawText.matchAll(/(?:Serial|Seri)\s*no\.?\s*[:\-|]*\s*([A-Z0-9_-]{4,24})(?=\s|$|\|)/gi));
+      for (const m of serialMatches) {
+        const candidate = m[1].trim().toUpperCase();
+        if (!forbidden.has(candidate) && /\d/.test(candidate)) {
+          return candidate;
+        }
+      }
+      const fileCode = fileName.replace(/\.pdf$/i, "").match(/([A-Z0-9]{6,22})/i);
+      return fileCode ? fileCode[1].toUpperCase() : cleanShortField(fileName.replace(/\.pdf$/i, ""), 24);
+    }
+
     function parseSerkonReportText(text, fileName) {
-      const cleanName = fileName.replace(/\.pdf$/i, "");
       const normalizedText = text.replace(/\s+/g, " ").trim();
 
-      const tagMatch = normalizedText.match(/Tag\s*no\.?\s*[:\-]?\s*([A-Z0-9_-]{3,24})(?=\s|$)/i)
-        || cleanName.match(/([0-9A-Z]{6,20})/i);
-      const serialMatch = normalizedText.match(/Serial\s*no\.?\s*[:\-]?\s*([A-Z0-9_-]{3,24})(?=\s|$)/i)
-        || normalizedText.match(/Seri\s*no\.?\s*[:\-]?\s*([A-Z0-9_-]{3,24})(?=\s|$)/i);
+      const tagNo = extractValidTagOrSerial(normalizedText, fileName);
+      const serialNo = extractValidTagOrSerial(normalizedText, fileName);
 
-      const makeMatch = normalizedText.match(/Make\s*[:\-]?\s*([A-Za-z0-9\s\-./&]{2,28}?)(?=\s+(?:Size|Type|Company|Location|Test|Expected|Line|Process|Unit|Load|Overall|$))/i);
-      const typeMatch = normalizedText.match(/Type\s*[:\-]?\s*([A-Z0-9\s\-./]{2,20}?)(?=\s+(?:Make|Size|Company|Location|Test|Expected|Line|Process|Unit|Load|Overall|$))/i);
-      const sizeMatch = normalizedText.match(/Size\s*[:\-]?\s*([A-Z0-9\s\-./]{1,14}?)(?=\s+(?:Make|Type|Company|Location|Test|Expected|Line|Process|Unit|Load|Overall|$))/i);
+      const makeMatch = normalizedText.match(/\bMake\b\s*[:\-|]*\s*([A-Za-z0-9\s\-./&]{2,26}?)(?=\s+(?:Size|Type|Company|Location|Test|Expected|Line|Process|Unit|Load|Overall|\||$))/i);
+      const typeMatch = normalizedText.match(/\bType\b\s*[:\-|]*\s*([A-Z0-9\s\-./]{2,20}?)(?=\s+(?:Make|Size|Company|Location|Test|Expected|Line|Process|Unit|Load|Overall|\||$))/i);
+      const sizeMatch = normalizedText.match(/\bSize\b\s*[:\-|]*\s*([A-Z0-9\s\-./]{1,12}?)(?=\s+(?:Make|Type|Company|Location|Test|Expected|Line|Process|Unit|Load|Overall|\||$))/i);
 
-      const companyMatch = normalizedText.match(/Company\s*name\s*[:\-]?\s*([A-Za-zÇĞİÖŞÜçğıöşü0-9\s.,&/-]{3,70}?)(?=\s+(?:Location|Test\s*date|Next\s*Date|Job\s*No|Valve\s*data|Test\s*parameters|Expected\s*set\s*pressure|Found\s*set\s*pressure|Average\s*set\s*pressure|Line\s*pressure|Overall\s*result|$))/i);
-      const unitLocMatch = normalizedText.match(/Unit\s*location\s*[:\-]?\s*([A-Za-zÇĞİÖŞÜçğıöşü0-9\s.,&/-]{2,50}?)(?=\s+(?:Test\s*1|Test\s*2|Test\s*3|Average|Overall|Tolerance|Load\s*cell|Found\s*set\s*pressure|$))/i);
-      const locMatch = normalizedText.match(/(?:^|\s)Location\s*[:\-]?\s*([A-Za-zÇĞİÖŞÜçğıöşü0-9\s.,&/-]{2,45}?)(?=\s+(?:Test\s*date|Next\s*Date|Job\s*No|Company|Valve\s*data|Expected\s*set\s*pressure|$))/i);
+      const companyMatch = normalizedText.match(/Company\s*name\s*[:\-|]*\s*([A-Za-zÇĞİÖŞÜçğıöşü0-9\s.,&/-]{3,65}?)(?=\s+(?:Location|Test\s*date|Next\s*Date|Job\s*No|Valve\s*data|Test\s*parameters|Expected\s*set\s*pressure|Found\s*set\s*pressure|Average\s*set\s*pressure|Line\s*pressure|Load\s*cell|Overall\s*result|\||$))/i);
+      const unitLocMatch = normalizedText.match(/Unit\s*location\s*[:\-|]*\s*([A-Za-zÇĞİÖŞÜçğıöşü0-9\s.,&/-]{2,45}?)(?=\s+(?:Test\s*1|Test\s*2|Test\s*3|Average|Overall|Tolerance|Load\s*cell|Found\s*set\s*pressure|\||$))/i);
+      const locMatch = normalizedText.match(/(?:^|\s)Location\s*[:\-|]*\s*([A-Za-zÇĞİÖŞÜçğıöşü0-9\s.,&/-]{2,40}?)(?=\s+(?:Test\s*date|Next\s*Date|Job\s*No|Company|Valve\s*data|Expected\s*set\s*pressure|Found\s*set\s*pressure|\||$))/i);
 
-      const testDateMatch = normalizedText.match(/Test\s*date\s*[:\-]?\s*(\d{1,2}[-./]\d{1,2}[-./]\d{4}|\d{4}[-./]\d{1,2}[-./]\d{1,2})/i);
-      const nextDateMatch = normalizedText.match(/Next\s*Date\s*Test\s*[:\-]?\s*(\d{1,2}[-./]\d{1,2}[-./]\d{4}|\d{4}[-./]\d{1,2}[-./]\d{1,2})/i);
+      const testDateMatch = normalizedText.match(/Test\s*date\s*[:\-|]*\s*(\d{1,2}[-./]\d{1,2}[-./]\d{4}|\d{4}[-./]\d{1,2}[-./]\d{1,2})/i);
+      const nextDateMatch = normalizedText.match(/Next\s*Date\s*Test\s*[:\-|]*\s*(\d{1,2}[-./]\d{1,2}[-./]\d{4}|\d{4}[-./]\d{1,2}[-./]\d{1,2})/i);
 
-      const expSetMatch = normalizedText.match(/Expected\s*set\s*pressure\s*[:\-]?\s*([0-9]+(?:[.,][0-9]+)?)/i);
-      const linePMatch = normalizedText.match(/Line\s*pressure\s*[:\-]?\s*([0-9]+(?:[.,][0-9]+)?)/i);
-      const test1Match = normalizedText.match(/Test\s*1(?:\s*Found\s*set\s*pressure)?\s*[:\-]?\s*([0-9]+(?:[.,][0-9]+)?)/i);
-      const test2Match = normalizedText.match(/Test\s*2(?:\s*Found\s*set\s*pressure)?\s*[:\-]?\s*([0-9]+(?:[.,][0-9]+)?)/i);
-      const test3Match = normalizedText.match(/Test\s*3(?:\s*Found\s*set\s*pressure)?\s*[:\-]?\s*([0-9]+(?:[.,][0-9]+)?)/i);
-      const avgSetMatch = normalizedText.match(/Average\s*set\s*pressure\s*[:\-]?\s*([0-9]+(?:[.,][0-9]+)?)/i);
-      const pullForceMatches = Array.from(normalizedText.matchAll(/Pulling\s*force\s*[:\-]?\s*([0-9]+(?:[.,][0-9]+)?)\s*N?/gi));
-      const overallMatch = normalizedText.match(/Overall\s*result\s*[:\-]?\s*(Passed|Failed|Geçti|Kaldı)/i);
+      const expSetMatch = normalizedText.match(/Expected\s*set\s*pressure\s*[:\-|]*\s*([0-9]+(?:[.,][0-9]+)?)/i);
+      const linePMatch = normalizedText.match(/Line\s*pressure\s*[:\-|]*\s*([0-9]+(?:[.,][0-9]+)?)/i);
+      const test1Match = normalizedText.match(/Test\s*1(?:\s*Found\s*set\s*pressure)?\s*[:\-|]*\s*([0-9]+(?:[.,][0-9]+)?)/i);
+      const test2Match = normalizedText.match(/Test\s*2(?:\s*Found\s*set\s*pressure)?\s*[:\-|]*\s*([0-9]+(?:[.,][0-9]+)?)/i);
+      const test3Match = normalizedText.match(/Test\s*3(?:\s*Found\s*set\s*pressure)?\s*[:\-|]*\s*([0-9]+(?:[.,][0-9]+)?)/i);
+      const avgSetMatch = normalizedText.match(/Average\s*set\s*pressure\s*[:\-|]*\s*([0-9]+(?:[.,][0-9]+)?)/i);
+      const pullForceMatches = Array.from(normalizedText.matchAll(/Pulling\s*force\s*[:\-|]*\s*([0-9]+(?:[.,][0-9]+)?)\s*N?/gi));
+      const overallMatch = normalizedText.match(/Overall\s*result\s*[:\-|]*\s*(Passed|Failed|Geçti|Kaldı)/i);
 
-      const tagNo = cleanShortField(tagMatch?.[1] || cleanName, 24);
-      const serialNo = cleanShortField(serialMatch?.[1] || tagNo, 24);
-      const brandModel = cleanShortField([makeMatch?.[1], typeMatch?.[1]].map(x => cleanShortField(x, 24)).filter(Boolean).join(" / "), 45);
-      const connectionSize = cleanShortField(sizeMatch?.[1] || "", 14);
-      const companyName = cleanShortField(companyMatch?.[1] || "", 70);
-      const location = cleanShortField(unitLocMatch?.[1] || locMatch?.[1] || "PDF Aktarım", 45);
+      const brandModel = cleanShortField([makeMatch?.[1], typeMatch?.[1]].map(x => cleanShortField(x, 22)).filter(Boolean).join(" / "), 42);
+      const connectionSize = cleanShortField(sizeMatch?.[1] || "", 12);
+      const companyName = cleanShortField(companyMatch?.[1] || "", 65);
+      const location = cleanShortField(unitLocMatch?.[1] || locMatch?.[1] || "PDF Aktarım", 40);
       const testDate = testDateMatch ? normalizeDateStr(testDateMatch[1]) : todayISO();
       const nextDateTest = nextDateMatch ? normalizeDateStr(nextDateMatch[1]) : "";
       const setPressure = parseNum(expSetMatch?.[1]) ?? 0;
@@ -1817,6 +1839,19 @@
     document.getElementById("btn-import-modal").addEventListener("click", () => {
       document.getElementById("import-status").classList.add("hidden");
       document.getElementById("modal-import").classList.remove("hidden");
+    });
+
+    document.getElementById("btn-clear-all-data")?.addEventListener("click", () => {
+      if (!isAdmin()) return showToast("Sadece yönetici tüm kayıtları silebilir.", "error");
+      openConfirm("Tüm valf ve test kayıtları kalıcı olarak silinecek. Onaylıyor musunuz?", async () => {
+        for (const t of tests) {
+          await deleteDoc(doc(db, "tests", t.id));
+        }
+        for (const v of valves) {
+          await deleteDoc(doc(db, "valves", v.id));
+        }
+        showToast("Tüm valf ve test kayıtları temizlendi.");
+      });
     });
 
     document.getElementById("btn-import-pdf").addEventListener("click", async () => {
