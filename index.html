@@ -384,14 +384,13 @@
   </nav>
 
   <!-- ==================== MODAL: AUTH LOGIN ==================== -->
-  <div id="modal-auth" class="no-print fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm items-center justify-center p-4">
+  <div id="modal-auth" class="no-print fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-slate-800 border border-slate-700 rounded-2xl w-full max-w-sm p-5 shadow-2xl space-y-4">
       <div class="flex items-center justify-between">
         <h3 class="text-base font-bold text-white">Kullanıcı Girişi</h3>
         <button type="button" class="close-modal text-slate-400 hover:text-white p-1" data-close="modal-auth">✕</button>
       </div>
       <p class="text-xs text-slate-400">Yönetici veya teknisyen hesabınızla giriş yapın.</p>
-      <div id="auth-error-msg" class="hidden rounded-xl p-2.5 text-xs font-semibold bg-red-950/80 text-red-200 border border-red-500/40"></div>
       <form id="form-auth" class="space-y-3">
         <div>
           <label class="block text-xs font-semibold text-slate-300 mb-1">E-posta</label>
@@ -412,7 +411,7 @@
   </div>
 
   <!-- ==================== MODAL: ADMIN APPROVALS ==================== -->
-  <div id="modal-approvals" class="no-print fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm items-end sm:items-center justify-center p-0 sm:p-4">
+  <div id="modal-approvals" class="no-print fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-slate-800 border border-slate-700 rounded-t-3xl sm:rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto p-5 shadow-2xl space-y-4">
       <div class="flex items-center justify-between border-b border-slate-700 pb-3">
         <div>
@@ -426,7 +425,7 @@
   </div>
 
   <!-- ==================== MODAL: TECH DELETE REQUEST ==================== -->
-  <div id="modal-delete-request" class="no-print fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm items-center justify-center p-4">
+  <div id="modal-delete-request" class="no-print fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-slate-800 border border-slate-700 rounded-2xl w-full max-w-sm p-5 shadow-2xl space-y-4">
       <div class="flex items-center justify-between">
         <h3 class="text-base font-bold text-white">Silme Onayı Talebi</h3>
@@ -450,7 +449,7 @@
   </div>
 
   <!-- ==================== MODAL: CUSTOMERS ==================== -->
-  <div id="modal-customers" class="no-print fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm items-end sm:items-center justify-center p-0 sm:p-4">
+  <div id="modal-customers" class="no-print fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-slate-800 border border-slate-700 rounded-t-3xl sm:rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto p-5 shadow-2xl space-y-4">
       <div class="flex items-center justify-between border-b border-slate-700 pb-3">
         <div>
@@ -484,7 +483,7 @@
   </div>
 
   <!-- ==================== MODAL: ADD / EDIT VALVE ==================== -->
-  <div id="modal-valve" class="no-print fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm items-end sm:items-center justify-center p-0 sm:p-4">
+  <div id="modal-valve" class="no-print fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-slate-800 border border-slate-700 rounded-t-3xl sm:rounded-2xl w-full max-w-lg max-h-[92vh] overflow-y-auto p-5 shadow-2xl space-y-4">
       <div class="flex items-center justify-between border-b border-slate-700 pb-3">
         <h3 id="modal-valve-title" class="text-base font-bold text-white">Yeni Valf Ekle</h3>
@@ -572,7 +571,7 @@
   </div>
 
   <!-- ==================== MODAL: VALVE DETAIL ==================== -->
-  <div id="modal-valve-detail" class="no-print fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm items-end sm:items-center justify-center p-0 sm:p-4">
+  <div id="modal-valve-detail" class="no-print fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-slate-800 border border-slate-700 rounded-t-3xl sm:rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto p-5 shadow-2xl space-y-4">
       <div class="flex items-center justify-between border-b border-slate-700 pb-3">
         <h3 id="detail-valve-title" class="text-base font-bold text-white">Valf Detayı</h3>
@@ -583,7 +582,7 @@
   </div>
 
   <!-- ==================== MODAL: ADD TEST ==================== -->
-  <div id="modal-test" class="no-print fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm items-end sm:items-center justify-center p-0 sm:p-4">
+  <div id="modal-test" class="no-print fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-slate-800 border border-slate-700 rounded-t-3xl sm:rounded-2xl w-full max-w-lg max-h-[92vh] overflow-y-auto p-5 shadow-2xl space-y-4">
       <div class="flex items-center justify-between border-b border-slate-700 pb-3">
         <h3 class="text-base font-bold text-white">Yeni Test / Bakım Kaydı</h3>
@@ -664,7 +663,7 @@
   </div>
 
   <!-- ==================== MODAL: BULK / PDF IMPORT ==================== -->
-  <div id="modal-import" class="no-print fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm items-end sm:items-center justify-center p-0 sm:p-4">
+  <div id="modal-import" class="no-print fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-slate-800 border border-slate-700 rounded-t-3xl sm:rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto p-5 shadow-2xl space-y-4">
       <div class="flex items-center justify-between border-b border-slate-700 pb-3">
         <h3 class="text-base font-bold text-white">EVT / Toplu Valf Aktarımı</h3>
@@ -688,7 +687,7 @@
   </div>
 
   <!-- ==================== MODAL: CONFIRM ==================== -->
-  <div id="modal-confirm" class="no-print fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm items-center justify-center p-4">
+  <div id="modal-confirm" class="no-print fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-slate-800 border border-slate-700 rounded-2xl w-full max-w-sm p-5 shadow-2xl space-y-4">
       <h3 class="text-base font-bold text-white">Onay Gerekli</h3>
       <p id="confirm-message" class="text-sm text-slate-300">Bu kaydı silmek istediğinize emin misiniz?</p>
@@ -714,7 +713,6 @@
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
     const ADMIN_EMAIL = "ahmet.karamemis@ahmet.com";
-    const MAX_FIRESTORE_PDF_RAW_BYTES = 400000;
 
     const firebaseConfig = {
       apiKey: "AIzaSyCUo5LjUhkKVAr-McuPt4S3V8kj1IWAuzU",
@@ -734,20 +732,6 @@
       db = getFirestore(app);
     }
     const auth = getAuth(app);
-
-    window.openModal = function (id) {
-      const el = document.getElementById(id);
-      if (!el) return;
-      el.classList.remove("hidden");
-      el.classList.add("flex");
-    };
-
-    window.closeModal = function (id) {
-      const el = document.getElementById(id);
-      if (!el) return;
-      el.classList.add("hidden");
-      el.classList.remove("flex");
-    };
 
     const customersCol = collection(db, "customers");
     const valvesCol = collection(db, "valves");
@@ -800,16 +784,12 @@
       if (currentUser) {
         signOut(auth).then(() => showToast("Çıkış yapıldı.", "info"));
       } else {
-        const errBox = document.getElementById("auth-error-msg");
-        if (errBox) { errBox.textContent = ""; errBox.classList.add("hidden"); }
-        window.openModal("modal-auth");
+        document.getElementById("modal-auth").classList.remove("hidden");
       }
     });
 
     document.getElementById("form-auth").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const errBox = document.getElementById("auth-error-msg");
-      if (errBox) { errBox.textContent = ""; errBox.classList.add("hidden"); }
       try {
         await signInWithEmailAndPassword(
           auth,
@@ -817,16 +797,10 @@
           document.getElementById("auth-password").value
         );
         document.getElementById("form-auth").reset();
-        window.closeModal("modal-auth");
+        document.getElementById("modal-auth").classList.add("hidden");
         showToast("Giriş başarılı!");
       } catch (err) {
-        const detail = err?.code ? ` (${err.code})` : "";
-        const msg = `E-posta veya şifre hatalı${detail}.`;
-        if (errBox) {
-          errBox.textContent = msg;
-          errBox.classList.remove("hidden");
-        }
-        showToast(msg, "error");
+        showToast("E-posta veya şifre hatalı.", "error");
       }
     });
 
@@ -843,7 +817,7 @@
     function openConfirm(message, onConfirm) {
       document.getElementById("confirm-message").textContent = message;
       pendingConfirmAction = onConfirm;
-      window.openModal("modal-confirm");
+      document.getElementById("modal-confirm").classList.remove("hidden");
     }
 
     function escapeHtml(str) {
@@ -947,7 +921,7 @@
     }
 
     function todayISO() { return new Date().toISOString().split("T")[0]; }
-    function getCustomerNameById(cid) { return cleanCompanyName((customers.find(x => x.id === cid) || {}).name || ""); }
+    function getCustomerNameById(cid) { return (customers.find(x => x.id === cid) || {}).name || ""; }
     function getVisibleValves() { return portalCustomerId ? valves.filter(v => v.customerId === portalCustomerId) : valves; }
     function getVisibleTests() {
       if (!portalCustomerId) return tests;
@@ -967,15 +941,15 @@
     });
 
     document.querySelectorAll(".close-modal").forEach(btn => {
-      btn.addEventListener("click", () => window.closeModal(btn.dataset.close));
+      btn.addEventListener("click", () => document.getElementById(btn.dataset.close).classList.add("hidden"));
     });
 
     document.getElementById("btn-confirm-cancel").addEventListener("click", () => {
-      window.closeModal("modal-confirm");
+      document.getElementById("modal-confirm").classList.add("hidden");
       pendingConfirmAction = null;
     });
     document.getElementById("btn-confirm-ok").addEventListener("click", async () => {
-      window.closeModal("modal-confirm");
+      document.getElementById("modal-confirm").classList.add("hidden");
       if (pendingConfirmAction) { await pendingConfirmAction(); pendingConfirmAction = null; }
     });
 
@@ -986,7 +960,7 @@
       populateReportSelector();
       if (portalCustomerId) {
         const c = customers.find(x => x.id === portalCustomerId);
-        document.getElementById("portal-customer-title").textContent = c ? cleanCompanyName(c.name) : "Müşteri Bulunamadı";
+        document.getElementById("portal-customer-title").textContent = c ? c.name : "Müşteri Bulunamadı";
       }
     });
 
@@ -1011,7 +985,7 @@
     // Approvals
     document.getElementById("btn-approvals-modal").addEventListener("click", () => {
       renderApprovals();
-      window.openModal("modal-approvals");
+      document.getElementById("modal-approvals").classList.remove("hidden");
     });
 
     function openDeleteRequestModal(type, targetId, label) {
@@ -1020,7 +994,7 @@
       document.getElementById("del-req-label").value = label;
       document.getElementById("del-req-reason").value = "";
       document.getElementById("del-req-info").textContent = `"${label}" kaydının silinmesi için yöneticiye talep gönderilecektir.`;
-      window.openModal("modal-delete-request");
+      document.getElementById("modal-delete-request").classList.remove("hidden");
     }
 
     document.getElementById("form-delete-request").addEventListener("submit", async (e) => {
@@ -1037,7 +1011,7 @@
           status: "pending",
           createdAt: serverTimestamp()
         });
-        window.closeModal("modal-delete-request");
+        document.getElementById("modal-delete-request").classList.add("hidden");
         showToast("Silme talebi yönetici onayına gönderildi.");
       } catch {
         showToast("Talep gönderilemedi.", "error");
@@ -1117,7 +1091,7 @@
       }));
     }
 
-    // Customers
+    // Customers (Ekle, Düzenle, Sil ve Takip Linki)
     function resetCustomerForm() {
       document.getElementById("form-customer").reset();
       document.getElementById("c-edit-id").value = "";
@@ -1131,14 +1105,14 @@
     document.getElementById("btn-customers-modal").addEventListener("click", () => {
       resetCustomerForm();
       renderCustomerList();
-      window.openModal("modal-customers");
+      document.getElementById("modal-customers").classList.remove("hidden");
     });
 
     document.getElementById("form-customer").addEventListener("submit", async (e) => {
       e.preventDefault();
       if (!currentUser) return showToast("Lütfen önce giriş yapın.", "error");
       const editId = document.getElementById("c-edit-id").value;
-      const newName = cleanCompanyName(document.getElementById("c-name").value.trim());
+      const newName = document.getElementById("c-name").value.trim();
       const newContact = document.getElementById("c-contact").value.trim();
       if (!newName) return;
 
@@ -1174,7 +1148,7 @@
     function renderCustomerDropdowns() {
       const prevValveFilter = activeCustomerFilter;
       const prevTestFilter = activeTestCustomerFilter;
-      const opts = customers.map(c => `<option value="${c.id}">${escapeHtml(cleanCompanyName(c.name))}</option>`).join("");
+      const opts = customers.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join("");
       document.getElementById("v-customer").innerHTML = `<option value="">Müşteri seçiniz (Opsiyonel)...</option>` + opts;
 
       const vSel = document.getElementById("valve-customer-filter");
@@ -1201,11 +1175,10 @@
       if (!customers.length) return box.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">Henüz müşteri yok.</p>`;
       const baseUrl = window.location.href.split("?")[0];
       box.innerHTML = customers.map(c => {
-        const cleanName = cleanCompanyName(c.name);
         const shareUrl = `${baseUrl}?musteri=${c.id}`;
         return `
           <div class="bg-slate-900/70 border border-slate-700 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div class="min-w-0"><p class="text-sm font-bold text-white break-words">${escapeHtml(cleanName)}</p>${c.contact ? `<p class="text-[11px] text-slate-400 truncate">${escapeHtml(c.contact)}</p>` : ""}</div>
+            <div class="min-w-0"><p class="text-sm font-bold text-white break-words">${escapeHtml(c.name)}</p>${c.contact ? `<p class="text-[11px] text-slate-400 truncate">${escapeHtml(c.contact)}</p>` : ""}</div>
             <div class="flex items-center gap-1.5 shrink-0 flex-wrap">
               <button type="button" class="edit-customer px-2.5 py-1.5 rounded-lg bg-orange-500/20 hover:bg-orange-500/30 text-orange-300 border border-orange-500/40 text-xs font-bold" data-id="${c.id}">Düzenle</button>
               <button type="button" class="copy-portal-link px-2.5 py-1.5 rounded-lg bg-sky-500/15 text-sky-300 border border-sky-500/30 text-xs font-semibold" data-url="${shareUrl}">Linki Kopyala</button>
@@ -1218,7 +1191,7 @@
         const cust = customers.find(x => x.id === b.dataset.id);
         if (!cust) return;
         document.getElementById("c-edit-id").value = cust.id;
-        document.getElementById("c-name").value = cleanCompanyName(cust.name || "");
+        document.getElementById("c-name").value = cust.name || "";
         document.getElementById("c-contact").value = cust.contact || "";
         document.getElementById("c-form-title").textContent = "Müşteri Adını Düzenle";
         document.getElementById("btn-save-customer").textContent = "Değişiklikleri Kaydet";
@@ -1250,7 +1223,7 @@
 
       const q = document.getElementById("valve-search").value.trim().toLowerCase();
       const filtered = visible.filter(v => {
-        const cName = (getCustomerNameById(v.customerId) || cleanCompanyName(v.customerName) || "").toLowerCase();
+        const cName = (getCustomerNameById(v.customerId) || v.customerName || "").toLowerCase();
         return (activeValveFilter === "ALL" || v.status === activeValveFilter) &&
           (activePriorityFilter === "ALL" || (v.priority || "Normal") === activePriorityFilter) &&
           (activeCustomerFilter === "ALL" || v.customerId === activeCustomerFilter) &&
@@ -1261,7 +1234,7 @@
       if (!filtered.length) return container.innerHTML = `<div class="col-span-full bg-slate-800/60 border border-dashed border-slate-700 rounded-2xl p-8 text-center text-slate-400 text-sm">Gösterilecek valf kaydı bulunamadı.</div>`;
 
       container.innerHTML = filtered.map(v => {
-        const cName = getCustomerNameById(v.customerId) || cleanCompanyName(v.customerName);
+        const cName = getCustomerNameById(v.customerId) || v.customerName;
         const hasPdf = !!(v.sourcePdfName || v.sourcePdfBase64 || tests.some(t => t.valveId === v.id && (t.sourcePdfName || t.sourcePdfBase64)));
         return `
         <div class="bg-slate-800 border border-slate-700/80 rounded-2xl p-4 shadow-sm flex flex-col justify-between gap-3 min-w-0">
@@ -1368,7 +1341,7 @@
         reasonInput.required = false;
         submitBtn.textContent = "Kaydet";
       }
-      window.openModal("modal-valve");
+      document.getElementById("modal-valve").classList.remove("hidden");
     }
 
     document.getElementById("btn-add-valve").addEventListener("click", () => openValveForm(null));
@@ -1416,7 +1389,7 @@
           await addDoc(valvesCol, { ...payload, createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
           showToast("Valf eklendi.");
         }
-        window.closeModal("modal-valve");
+        document.getElementById("modal-valve").classList.add("hidden");
       } catch { showToast("Yetki hatası.", "error"); }
     });
 
@@ -1424,7 +1397,7 @@
       const v = valves.find(x => x.id === valveId);
       if (!v) return;
       const vTests = tests.filter(t => t.valveId === valveId);
-      const cName = getCustomerNameById(v.customerId) || cleanCompanyName(v.customerName);
+      const cName = getCustomerNameById(v.customerId) || v.customerName;
       const pdfName = v.sourcePdfName || vTests.find(t => t.sourcePdfName)?.sourcePdfName || "";
 
       document.getElementById("detail-valve-title").textContent = `${v.tagNo} — Teknik Detay`;
@@ -1451,7 +1424,7 @@
         </div>`;
 
       document.getElementById("btn-detail-download-pdf")?.addEventListener("click", () => downloadOriginalPdfForValve(valveId));
-      window.openModal("modal-valve-detail");
+      document.getElementById("modal-valve-detail").classList.remove("hidden");
     }
 
     // Tests
@@ -1474,7 +1447,7 @@
       document.getElementById("form-test").reset();
       document.getElementById("t-date").value = todayISO();
       document.getElementById("t-tech").value = getCurrentTechName();
-      window.openModal("modal-test");
+      document.getElementById("modal-test").classList.remove("hidden");
     });
 
     document.getElementById("form-test").addEventListener("submit", async (e) => {
@@ -1493,7 +1466,7 @@
       const resultStr = document.getElementById("t-result").value;
       const lineP = document.getElementById("t-linep").value ? parseFloat(document.getElementById("t-linep").value) : null;
       const pullForce = document.getElementById("t-force").value ? parseFloat(document.getElementById("t-force").value) : null;
-      const cName = getCustomerNameById(v.customerId) || cleanCompanyName(v.customerName) || "";
+      const cName = getCustomerNameById(v.customerId) || v.customerName || "";
 
       try {
         await addDoc(testsCol, {
@@ -1528,7 +1501,7 @@
           status: resultStr === "Geçti" ? "Uygun" : "Bakım Gerekli",
           updatedAt: serverTimestamp()
         });
-        window.closeModal("modal-test");
+        document.getElementById("modal-test").classList.add("hidden");
         showToast("Test kaydedildi.");
       } catch { showToast("Yetki hatası.", "error"); }
     });
@@ -1539,7 +1512,7 @@
       if (!filtered.length) return container.innerHTML = `<div class="bg-slate-800/60 border border-dashed border-slate-700 rounded-2xl p-8 text-center text-slate-400 text-sm">Test kaydı bulunmuyor.</div>`;
 
       container.innerHTML = filtered.map(t => {
-        const cName = getCustomerNameById(t.customerId) || cleanCompanyName(t.customerName);
+        const cName = getCustomerNameById(t.customerId) || t.customerName;
         return `
         <div class="bg-slate-800 border border-slate-700/80 rounded-2xl p-4 space-y-2">
           <div class="flex justify-between items-start gap-2">
@@ -1643,7 +1616,7 @@
       customers.forEach(c => {
         map.set(c.id, {
           key: c.id,
-          customerName: cleanCompanyName(c.name),
+          customerName: c.name,
           valves: [],
           tests: [],
           sourcePdfNames: new Set()
@@ -1651,7 +1624,7 @@
       });
 
       getVisibleValves().forEach(v => {
-        const name = (getCustomerNameById(v.customerId) || cleanCompanyName(v.customerName) || "Firma Belirtilmemiş").trim();
+        const name = (getCustomerNameById(v.customerId) || v.customerName || "Firma Belirtilmemiş").trim();
         const key = v.customerId || `name:${name.toLowerCase()}`;
         if (!map.has(key)) {
           map.set(key, { key, customerName: name, valves: [], tests: [], sourcePdfNames: new Set() });
@@ -1662,7 +1635,7 @@
       });
 
       getVisibleTests().forEach(t => {
-        const name = (getCustomerNameById(t.customerId) || cleanCompanyName(t.customerName) || "Firma Belirtilmemiş").trim();
+        const name = (getCustomerNameById(t.customerId) || t.customerName || "Firma Belirtilmemiş").trim();
         const key = t.customerId || `name:${name.toLowerCase()}`;
         if (!map.has(key)) {
           map.set(key, { key, customerName: name, valves: [], tests: [], sourcePdfNames: new Set() });
@@ -1806,12 +1779,12 @@
       if (mode === "test") {
         const t = tests.find(x => x.id === id);
         if (!t) return;
-        const cName = getCustomerNameById(t.customerId) || cleanCompanyName(t.customerName) || "—";
+        const cName = getCustomerNameById(t.customerId) || t.customerName || "—";
         box.innerHTML = `<div class="text-left space-y-4"><h2 class="text-lg font-extrabold border-b-2 border-slate-900 pb-2">EMNİYET VALFİ TEST RAPORU</h2><p class="text-xs"><b>Firma:</b> ${escapeHtml(cName)} | <b>Tag:</b> ${escapeHtml(t.valveTag)} | <b>Yöntem:</b> ${escapeHtml(t.environment || "—")} | <b>Tarih:</b> ${t.date}</p><p class="text-xs"><b>Test 1:</b> ${t.test1Pressure ?? "—"} bar | <b>Test 2:</b> ${t.test2Pressure ?? "—"} bar | <b>Test 3:</b> ${t.test3Pressure ?? "—"} bar | <b>Ort:</b> ${t.averageSetPressure ?? t.openingPressure} bar</p><p class="text-xs"><b>Pulling Force:</b> ${t.appliedForce != null ? `${t.appliedForce} N` : "—"} | <b>Hat:</b> ${t.linePressure ?? "—"} bar | <b>Sonraki Test:</b> ${escapeHtml(t.nextDateTest || "—")} | <b>Sonuç:</b> ${escapeHtml(t.overallResult || t.result)}</p></div>`;
       } else {
         const v = valves.find(x => x.id === id);
         if (!v) return;
-        const cName = getCustomerNameById(v.customerId) || cleanCompanyName(v.customerName) || "—";
+        const cName = getCustomerNameById(v.customerId) || v.customerName || "—";
         box.innerHTML = `<div class="text-left space-y-4"><h2 class="text-lg font-extrabold border-b-2 border-slate-900 pb-2">VALF GEÇMİŞ RAPORU: ${escapeHtml(v.tagNo)}</h2><p class="text-xs"><b>Firma:</b> ${escapeHtml(cName)} | <b>Seri No:</b> ${escapeHtml(v.serialNo)} | <b>Set Basıncı:</b> ${v.setPressure} bar</p></div>`;
       }
     }
@@ -1937,7 +1910,7 @@
 
     document.getElementById("btn-print-report").addEventListener("click", () => window.print());
 
-    // Yardımcı Fonksiyonlar
+    // Yardımcı Fonksiyonlar: Tarih, Sayı, Test Yöntemi & Sıkı Ayrıştırma
     function parseNum(val) {
       if (val == null) return null;
       const cleaned = String(val).replace(",", ".").trim();
@@ -2015,12 +1988,11 @@
 
       const lower = clean.toLowerCase();
       const existing = customers.find(c => {
-        const cLower = cleanCompanyName(c.name || "").toLowerCase();
+        const cLower = (c.name || "").trim().toLowerCase();
         return cLower === lower || cLower.includes(lower) || lower.includes(cLower);
       });
       if (existing) {
-        const canonicalName = cleanCompanyName(existing.name) || clean;
-        return { customerId: existing.id, customerName: canonicalName };
+        return { customerId: existing.id, customerName: existing.name };
       }
 
       const ref = await addDoc(customersCol, {
@@ -2128,10 +2100,10 @@
       };
     }
 
-    // Bulk Import
+    // Bulk Import (PDF.js ile PDF Raporlarını Oku ve Aktar)
     document.getElementById("btn-import-modal").addEventListener("click", () => {
       document.getElementById("import-status").classList.add("hidden");
-      window.openModal("modal-import");
+      document.getElementById("modal-import").classList.remove("hidden");
     });
 
     document.getElementById("btn-clear-all-data")?.addEventListener("click", () => {
@@ -2182,7 +2154,7 @@
           const buffer = await file.arrayBuffer();
           const uint8Bytes = new Uint8Array(buffer);
           importedPdfBytesMap.set(file.name, uint8Bytes);
-          const base64Pdf = uint8Bytes.byteLength <= MAX_FIRESTORE_PDF_RAW_BYTES ? arrayBufferToBase64(uint8Bytes) : null;
+          const base64Pdf = uint8Bytes.byteLength <= 750000 ? arrayBufferToBase64(uint8Bytes) : null;
 
           const pdf = await window.pdfjsLib.getDocument({ data: buffer.slice(0) }).promise;
           let fullText = "";
@@ -2292,37 +2264,38 @@
     });
   </script>
 
-  <!-- Modülden bağımsız garantili Modal Açma/Kapatma Bağlantısı -->
+  <!-- Modülden bağımsız garantili Giriş Butonu ve Modal Kapatma Bağlantısı -->
   <script>
     (function () {
-      function bindModals() {
-        const authBtn = document.getElementById("btn-auth-action");
-        if (authBtn) {
-          authBtn.addEventListener("click", function () {
-            if (!authBtn.textContent.includes("(Çıkış)") && typeof window.openModal === "function") {
-              window.openModal("modal-auth");
+      function bindAuthModal() {
+        const btn = document.getElementById("btn-auth-action");
+        const modal = document.getElementById("modal-auth");
+        if (btn && modal) {
+          btn.onclick = function (e) {
+            if (!btn.textContent.includes("(Çıkış)")) {
+              e.preventDefault();
+              modal.classList.remove("hidden");
             }
-          });
+          };
         }
 
         document.querySelectorAll(".close-modal").forEach((closeBtn) => {
-          closeBtn.addEventListener("click", function () {
+          closeBtn.onclick = function () {
             const target = closeBtn.getAttribute("data-close");
-            if (target && typeof window.closeModal === "function") {
-              window.closeModal(target);
-            } else if (target) {
-              const el = document.getElementById(target);
-              if (el) { el.classList.add("hidden"); el.classList.remove("flex"); }
+            if (target) {
+              const targetEl = document.getElementById(target);
+              if (targetEl) targetEl.classList.add("hidden");
             }
-          });
+          };
         });
       }
 
       if (document.readyState === "loading") {
-        document.addEventListener("DOMContentLoaded", bindModals);
+        document.addEventListener("DOMContentLoaded", bindAuthModal);
       } else {
-        bindModals();
+        bindAuthModal();
       }
+      window.addEventListener("load", bindAuthModal);
     })();
   </script>
 </body>
