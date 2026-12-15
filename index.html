@@ -7,18 +7,24 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>ValfTakip - Emniyet Valfi Test ve Kalibrasyon Yönetimi</title>
+  <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Inter Font -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- html2pdf.js CDN -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" defer></script>
+  <!-- pdf-lib CDN -->
   <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+  <!-- PDF.js CDN -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script>
     if (window.pdfjsLib) {
       window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
     }
   </script>
+
   <script>
     tailwind.config = {
       darkMode: 'class',
@@ -32,6 +38,7 @@
       }
     };
   </script>
+
   <style>
     body {
       font-family: 'Inter', system-ui, sans-serif;
@@ -61,6 +68,7 @@
 </head>
 <body class="min-h-screen bg-slate-900 text-slate-100 pb-24 selection:bg-orange-500/30">
 
+  <!-- ==================== PORTAL BANNER ==================== -->
   <div id="portal-banner" class="no-print hidden bg-sky-950/90 border-b border-sky-500/40 px-4 py-2.5 text-center">
     <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-2 text-xs">
       <div class="flex items-center gap-2 text-sky-200">
@@ -72,6 +80,7 @@
     </div>
   </div>
 
+  <!-- ==================== TOP HEADER ==================== -->
   <header class="no-print sticky top-0 z-30 bg-slate-900/95 backdrop-blur-md border-b border-slate-800 px-4 py-3 shadow-lg">
     <div class="max-w-5xl mx-auto flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 min-w-0">
@@ -114,7 +123,10 @@
     </div>
   </header>
 
+  <!-- ==================== MAIN CONTENT ==================== -->
   <main class="max-w-5xl mx-auto px-4 pt-4">
+
+    <!-- ==================== TAB 1: ENVANTER ==================== -->
     <section id="tab-envanter" class="tab-panel space-y-4">
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
         <div class="bg-slate-800 border border-slate-700/80 rounded-2xl p-3 sm:p-4 shadow-sm">
@@ -181,6 +193,7 @@
       <div id="valve-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
     </section>
 
+    <!-- ==================== TAB 2: TEST / BAKIM ==================== -->
     <section id="tab-testler" class="tab-panel hidden space-y-4">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div class="flex items-center gap-2 overflow-x-auto pb-1">
@@ -203,6 +216,7 @@
       <div id="test-list" class="space-y-3"></div>
     </section>
 
+    <!-- ==================== TAB 3: HESAPLA ==================== -->
     <section id="tab-hesapla" class="tab-panel hidden space-y-5">
       <div class="bg-slate-800 border border-slate-700 rounded-2xl p-4 sm:p-5 shadow-md space-y-4">
         <div class="flex items-center gap-2.5 border-b border-slate-700 pb-3">
@@ -256,4 +270,2060 @@
             <p class="text-xs text-slate-400">Etiket basıncına göre sapma ve uygunluk analizi</p>
           </div>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Etiket Set Basıncı (bar)</label>
+            <input id="tol-set" type="number" step="any" placeholder="Örn: 16.0" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm focus:border-orange-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Ölçülen Açma Basıncı (bar)</label>
+            <input id="tol-meas" type="number" step="any" placeholder="Örn: 16.3" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm focus:border-orange-500 focus:outline-none" />
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-2.5">
+          <div class="bg-slate-900/80 border border-slate-700/80 rounded-xl p-3">
+            <p class="text-[11px] text-slate-400">Alt Limit (-%3)</p>
+            <p id="tol-min" class="text-base font-bold text-slate-200 mt-0.5">—</p>
+          </div>
+          <div class="bg-slate-900/80 border border-slate-700/80 rounded-xl p-3">
+            <p class="text-[11px] text-slate-400">Üst Limit (+%3)</p>
+            <p id="tol-max" class="text-base font-bold text-slate-200 mt-0.5">—</p>
+          </div>
+          <div class="bg-slate-900/80 border border-slate-700/80 rounded-xl p-3">
+            <p class="text-[11px] text-slate-400">Sapma</p>
+            <p id="tol-diff" class="text-base font-bold text-white mt-0.5">—</p>
+          </div>
+        </div>
+        <div id="tol-banner" class="hidden rounded-xl p-3.5 text-center font-extrabold text-sm tracking-wide"></div>
+      </div>
+
+      <div class="bg-slate-800 border border-slate-700 rounded-2xl p-4 sm:p-5 shadow-md space-y-4">
+        <div class="flex items-center gap-2.5 border-b border-slate-700 pb-3">
+          <div class="w-8 h-8 rounded-lg bg-orange-500/15 text-orange-400 flex items-center justify-center font-bold text-sm">3</div>
+          <div>
+            <h2 class="text-sm sm:text-base font-bold text-white">Hızlı Basınç Birim Dönüştürücü</h2>
+            <p class="text-xs text-slate-400">Herhangi bir alana değer girin, diğerleri anında hesaplansın</p>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">bar</label>
+            <input id="conv-bar" type="number" step="any" placeholder="0" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm focus:border-orange-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">psi</label>
+            <input id="conv-psi" type="number" step="any" placeholder="0" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm focus:border-orange-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">MPa</label>
+            <input id="conv-mpa" type="number" step="any" placeholder="0" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm focus:border-orange-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">kg/cm²</label>
+            <input id="conv-kgcm2" type="number" step="any" placeholder="0" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm focus:border-orange-500 focus:outline-none" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: RAPOR ==================== -->
+    <section id="tab-rapor" class="tab-panel hidden space-y-4">
+      <div class="no-print bg-slate-800 border border-slate-700 rounded-2xl p-4 space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Rapor Türü</label>
+            <select id="report-mode" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm focus:border-orange-500 focus:outline-none">
+              <option value="customer">Müşteri Bazlı PDF Raporu (Her Müşteriye Ayrı Dosya + Orijinal PDF)</option>
+              <option value="test">Tekil Test / Kalibrasyon Raporu</option>
+              <option value="valve">Valf Geçmişi Özet Raporu</option>
+            </select>
+          </div>
+          <div>
+            <label id="report-select-label" class="block text-xs font-semibold text-slate-300 mb-1">Müşteri Seçin</label>
+            <select id="report-target" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm focus:border-orange-500 focus:outline-none">
+              <option value="">Seçiniz...</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-2.5 pt-1">
+          <button id="btn-download-pdf" type="button" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-bold text-sm flex items-center justify-center gap-2 transition active:scale-95">
+            <span>Müşteri PDF İndir</span>
+          </button>
+          <button id="btn-print-report" type="button" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-bold text-sm flex items-center justify-center gap-2 transition active:scale-95">
+            <span>Yazdır / PDF Kaydet</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="print-area" class="bg-white text-slate-900 rounded-2xl shadow-xl p-5 sm:p-8 max-w-[210mm] mx-auto border border-slate-200">
+        <div id="report-content" class="text-center py-12 text-slate-500 text-sm">
+          Rapor önizlemesi için yukarıdan bir müşteri, test kaydı veya valf seçin.
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== FIXED BOTTOM NAVIGATION ==================== -->
+  <nav class="no-print fixed bottom-0 left-0 right-0 z-30 bg-slate-900/95 backdrop-blur-md border-t border-slate-800 px-2 py-1.5 shadow-2xl">
+    <div class="max-w-xl mx-auto grid grid-cols-4 gap-1">
+      <button type="button" data-tab="envanter" class="nav-btn flex flex-col items-center justify-center py-2 rounded-xl text-orange-400 bg-orange-500/10 transition">
+        <span class="text-[11px] font-bold">Envanter</span>
+      </button>
+      <button type="button" data-tab="testler" class="nav-btn flex flex-col items-center justify-center py-2 rounded-xl text-slate-400 hover:text-slate-200 transition">
+        <span class="text-[11px] font-semibold">Test/Bakım</span>
+      </button>
+      <button type="button" data-tab="hesapla" class="nav-btn flex flex-col items-center justify-center py-2 rounded-xl text-slate-400 hover:text-slate-200 transition">
+        <span class="text-[11px] font-semibold">Hesapla</span>
+      </button>
+      <button type="button" data-tab="rapor" class="nav-btn flex flex-col items-center justify-center py-2 rounded-xl text-slate-400 hover:text-slate-200 transition">
+        <span class="text-[11px] font-semibold">Rapor</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ==================== MODAL: AUTH LOGIN ==================== -->
+  <div id="modal-auth" class="no-print fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm items-center justify-center p-4">
+    <div class="bg-slate-800 border border-slate-700 rounded-2xl w-full max-w-sm p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-white">Kullanıcı Girişi</h3>
+        <button type="button" class="close-modal text-slate-400 hover:text-white p-1" data-close="modal-auth">✕</button>
+      </div>
+      <p class="text-xs text-slate-400">Yönetici veya teknisyen hesabınızla giriş yapın.</p>
+      <div id="auth-error-msg" class="hidden rounded-xl p-2.5 text-xs font-semibold bg-red-950/80 text-red-200 border border-red-500/40"></div>
+      <form id="form-auth" class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">E-posta</label>
+          <input id="auth-email" type="email" required placeholder="kullanici@firma.com"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm focus:border-orange-500 focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Şifre</label>
+          <input id="auth-password" type="password" required placeholder="••••••••"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm focus:border-orange-500 focus:outline-none" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" class="close-modal px-4 py-2 rounded-xl bg-slate-700 text-slate-200 text-sm font-semibold" data-close="modal-auth">İptal</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-sm font-bold">Giriş Yap</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: ADMIN APPROVALS ==================== -->
+  <div id="modal-approvals" class="no-print fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-slate-800 border border-slate-700 rounded-t-3xl sm:rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-700 pb-3">
+        <div>
+          <h3 class="text-base font-bold text-white">Yönetici Onay Talepleri</h3>
+          <p class="text-[11px] text-slate-400">Teknisyenlerden gelen düzenleme ve silme istekleri</p>
+        </div>
+        <button type="button" class="close-modal text-slate-400 hover:text-white p-1.5" data-close="modal-approvals">✕</button>
+      </div>
+      <div id="approvals-list" class="space-y-3"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: TECH DELETE REQUEST ==================== -->
+  <div id="modal-delete-request" class="no-print fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm items-center justify-center p-4">
+    <div class="bg-slate-800 border border-slate-700 rounded-2xl w-full max-w-sm p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-white">Silme Onayı Talebi</h3>
+        <button type="button" class="close-modal text-slate-400 hover:text-white p-1" data-close="modal-delete-request">✕</button>
+      </div>
+      <p id="del-req-info" class="text-xs text-slate-300"></p>
+      <form id="form-delete-request" class="space-y-3">
+        <input type="hidden" id="del-req-type" />
+        <input type="hidden" id="del-req-id" />
+        <input type="hidden" id="del-req-label" />
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Silme Gerekçesi *</label>
+          <textarea id="del-req-reason" rows="3" required placeholder="Örn: Mükerrer kayıt, yanlış girildi..." class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm focus:border-orange-500 focus:outline-none"></textarea>
+        </div>
+        <div class="flex justify-end gap-2">
+          <button type="button" class="close-modal px-4 py-2 rounded-xl bg-slate-700 text-slate-200 text-sm font-semibold" data-close="modal-delete-request">İptal</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-sm font-bold">Onaya Gönder</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: CUSTOMERS ==================== -->
+  <div id="modal-customers" class="no-print fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-slate-800 border border-slate-700 rounded-t-3xl sm:rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-700 pb-3">
+        <div>
+          <h3 class="text-base font-bold text-white">Müşteri Yönetimi &amp; İsim Düzenleme</h3>
+          <p class="text-[11px] text-slate-400">Listeden herhangi bir müşterinin yanındaki Düzenle butonuna basın veya aşağıdan yeni ekleyin</p>
+        </div>
+        <button type="button" class="close-modal text-slate-400 hover:text-white p-1.5" data-close="modal-customers">✕</button>
+      </div>
+
+      <div id="customer-list" class="space-y-2"></div>
+
+      <form id="form-customer" class="bg-slate-900/70 border border-slate-700 rounded-xl p-3.5 space-y-2.5">
+        <input type="hidden" id="c-edit-id" />
+        <div class="flex items-center justify-between">
+          <span id="c-form-title" class="text-xs font-bold text-sky-300">Yeni Müşteri Ekle</span>
+          <button type="button" id="btn-cancel-edit-customer" class="hidden text-[11px] text-slate-400 hover:text-white underline">Düzenlemeyi İptal Et</button>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Müşteri / Firma Ünvanı *</label>
+            <input id="c-name" type="text" required placeholder="Örn: Bilgin Güç Santralleri Enerji Üretim A.Ş" class="w-full px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 text-white text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Yetkili / İletişim</label>
+            <input id="c-contact" type="text" placeholder="Örn: Yetkili Adı / Tel" class="w-full px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 text-white text-sm" />
+          </div>
+        </div>
+        <button id="btn-save-customer" type="submit" class="w-full py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs transition">+ Yeni Müşteri Ekle</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: ADD / EDIT VALVE ==================== -->
+  <div id="modal-valve" class="no-print fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-slate-800 border border-slate-700 rounded-t-3xl sm:rounded-2xl w-full max-w-lg max-h-[92vh] overflow-y-auto p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-700 pb-3">
+        <h3 id="modal-valve-title" class="text-base font-bold text-white">Yeni Valf Ekle</h3>
+        <button type="button" class="close-modal text-slate-400 hover:text-white p-1.5" data-close="modal-valve">✕</button>
+      </div>
+      <form id="form-valve" class="space-y-3">
+        <input type="hidden" id="valve-id" />
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Müşteri / Firma</label>
+          <select id="v-customer" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm">
+            <option value="">Müşteri seçiniz (Opsiyonel)...</option>
+          </select>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Tag No *</label>
+            <input id="v-tag" type="text" required placeholder="Örn: 00NDC30AA903" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Seri No *</label>
+            <input id="v-serial" type="text" required placeholder="Örn: 00NDC30AA903" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Marka / Model</label>
+            <input id="v-brand" type="text" placeholder="Örn: Ari Armaturen 901-194" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Lokasyon / Kazan *</label>
+            <input id="v-location" type="text" required placeholder="Örn: Heat Exchanger Steam Sefety" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm" />
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-2.5">
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Set Basıncı (bar) *</label>
+            <input id="v-setp" type="number" step="any" required placeholder="11.3" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Sit Çapı (mm)</label>
+            <input id="v-seat" type="number" step="any" placeholder="45" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Bağlantı / Size</label>
+            <input id="v-conn" type="text" placeholder="1 E2" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm" />
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-2.5">
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Durum</label>
+            <select id="v-status" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm">
+              <option value="Uygun">Uygun</option>
+              <option value="Bakım Gerekli">Bakım Gerekli</option>
+              <option value="Revizyonda">Revizyonda</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Öncelik</label>
+            <select id="v-priority" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm">
+              <option value="Normal">Normal</option>
+              <option value="Kritik">Kritik</option>
+              <option value="Yüksek">Yüksek</option>
+              <option value="Düşük">Düşük</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Sonraki Bakım</label>
+            <input id="v-next-date" type="date" class="w-full px-2.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Notlar</label>
+          <textarea id="v-notes" rows="2" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm"></textarea>
+        </div>
+        <div id="v-edit-reason-box" class="hidden">
+          <label class="block text-xs font-semibold text-amber-300 mb-1">Düzenleme Talebi Gerekçesi *</label>
+          <input id="v-edit-reason" type="text" placeholder="Neden değişiklik talep ediyorsunuz?" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-amber-500/40 text-white text-sm" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" class="close-modal px-4 py-2.5 rounded-xl bg-slate-700 text-slate-200 text-sm font-semibold" data-close="modal-valve">İptal</button>
+          <button id="btn-valve-submit" type="submit" class="px-5 py-2.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-sm font-bold">Kaydet</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: VALVE DETAIL ==================== -->
+  <div id="modal-valve-detail" class="no-print fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-slate-800 border border-slate-700 rounded-t-3xl sm:rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-700 pb-3">
+        <h3 id="detail-valve-title" class="text-base font-bold text-white">Valf Detayı</h3>
+        <button type="button" class="close-modal text-slate-400 hover:text-white p-1.5" data-close="modal-valve-detail">✕</button>
+      </div>
+      <div id="detail-valve-body" class="space-y-4"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: ADD TEST ==================== -->
+  <div id="modal-test" class="no-print fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-slate-800 border border-slate-700 rounded-t-3xl sm:rounded-2xl w-full max-w-lg max-h-[92vh] overflow-y-auto p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-700 pb-3">
+        <h3 class="text-base font-bold text-white">Yeni Test / Bakım Kaydı</h3>
+        <button type="button" class="close-modal text-slate-400 hover:text-white p-1.5" data-close="modal-test">✕</button>
+      </div>
+      <form id="form-test" class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Valf Seçimi *</label>
+          <select id="t-valve" required class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm">
+            <option value="">Valf seçiniz...</option>
+          </select>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Test Yöntemi / Ortam *</label>
+            <select id="t-env" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm">
+              <option value="Online Test">Online Test (PreVenTest / Saha)</option>
+              <option value="Atölye (Sabit Test Cihazı)">Atölye (Sabit Test Cihazı)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Tarih *</label>
+            <input id="t-date" type="date" required class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Teknisyen (Otomatik Hesap)</label>
+          <input id="t-tech" type="text" readonly class="w-full px-3 py-2.5 rounded-xl bg-slate-900/50 border border-slate-700 text-slate-400 text-sm cursor-not-allowed" />
+        </div>
+        <div id="field-extra-inputs" class="grid grid-cols-2 gap-3 bg-slate-900/60 p-3 rounded-xl border border-slate-700/70">
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Hat Basıncı (bar)</label>
+            <input id="t-linep" type="number" step="any" class="w-full px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 text-white text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Uygulanan Kuvvet / Pulling Force (N)</label>
+            <input id="t-force" type="number" step="any" class="w-full px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 text-white text-sm" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Ölçülen Açma (bar) *</label>
+            <input id="t-openp" type="number" step="any" required class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Kapanma Basıncı (bar)</label>
+            <input id="t-closep" type="number" step="any" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Sit / Disk İşlemi</label>
+            <select id="t-seat-op" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm">
+              <option value="Sızdırmazlık Uygun">Sızdırmazlık Uygun</option>
+              <option value="Lapping Yapıldı">Lapping Yapıldı</option>
+              <option value="Torna/Taşlama">Torna/Taşlama</option>
+              <option value="Yay/Parça Değişimi">Yay/Parça Değişimi</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Sonuç *</label>
+            <select id="t-result" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm">
+              <option value="Geçti">Geçti</option>
+              <option value="Kaldı">Kaldı</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Açıklama / Notlar</label>
+          <textarea id="t-notes" rows="2" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" class="close-modal px-4 py-2.5 rounded-xl bg-slate-700 text-slate-200 text-sm font-semibold" data-close="modal-test">İptal</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-sm font-bold">Kaydı Ekle</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: BULK / PDF IMPORT ==================== -->
+  <div id="modal-import" class="no-print fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-slate-800 border border-slate-700 rounded-t-3xl sm:rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-700 pb-3">
+        <h3 class="text-base font-bold text-white">EVT / Toplu Valf Aktarımı</h3>
+        <button type="button" class="close-modal text-slate-400 hover:text-white p-1.5" data-close="modal-import">✕</button>
+      </div>
+      <div class="bg-slate-900/70 border border-sky-500/40 rounded-xl p-4 space-y-3">
+        <h4 class="text-sm font-bold text-sky-400">EVT / PreVenTest &amp; Atölye PDF Raporu Oku</h4>
+        <p class="text-[11px] text-slate-400">Online Test / Atölye (Sabit Test Cihazı) ayrımı yapılır; orijinal PDF dosyaları kaydedilir ve kartlardan/raporlardan indirilebilir.</p>
+        <input id="import-pdf-files" type="file" accept=".pdf,application/pdf" multiple class="w-full text-xs text-slate-300" />
+        <button id="btn-import-pdf" type="button" class="w-full py-2.5 px-4 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-sm">PDF Raporlarını Oku ve Aktar</button>
+      </div>
+      <div class="super-admin-only bg-slate-900/50 border border-red-500/30 rounded-xl p-3.5 flex items-center justify-between gap-2">
+        <div>
+          <p class="text-xs font-bold text-red-300">Kayıtları Temizle</p>
+          <p class="text-[11px] text-slate-400">Tüm test ve valf kayıtlarını sıfırlar</p>
+        </div>
+        <button id="btn-clear-all-data" type="button" class="px-3 py-2 rounded-xl bg-red-600/20 hover:bg-red-600/30 text-red-300 border border-red-500/40 text-xs font-bold shrink-0">Tümünü Sil</button>
+      </div>
+      <div id="import-status" class="hidden rounded-xl p-3 text-xs font-semibold"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: CONFIRM ==================== -->
+  <div id="modal-confirm" class="no-print fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm items-center justify-center p-4">
+    <div class="bg-slate-800 border border-slate-700 rounded-2xl w-full max-w-sm p-5 shadow-2xl space-y-4">
+      <h3 class="text-base font-bold text-white">Onay Gerekli</h3>
+      <p id="confirm-message" class="text-sm text-slate-300">Bu kaydı silmek istediğinize emin misiniz?</p>
+      <div class="flex justify-end gap-2">
+        <button id="btn-confirm-cancel" type="button" class="px-4 py-2 rounded-xl bg-slate-700 text-slate-200 text-sm font-semibold">Vazgeç</button>
+        <button id="btn-confirm-ok" type="button" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-bold">Sil</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST ==================== -->
+  <div id="toast" class="no-print fixed top-16 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-xl text-sm font-semibold shadow-xl border transition-all"></div>
+
+  <!-- ==================== SCRIPT ==================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      initializeFirestore, getFirestore, persistentLocalCache, persistentMultipleTabManager,
+      collection, addDoc, updateDoc, deleteDoc, doc, onSnapshot, query, orderBy, serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import {
+      getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+    const ADMIN_EMAIL = "ahmet.karamemis@ahmet.com";
+    const MAX_FIRESTORE_PDF_RAW_BYTES = 400000;
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCUo5LjUhkKVAr-McuPt4S3V8kj1IWAuzU",
+      authDomain: "valf-takip.firebaseapp.com",
+      projectId: "valf-takip",
+      storageBucket: "valf-takip.firebasestorage.app",
+      messagingSenderId: "323289182779",
+      appId: "1:323289182779:web:29209d8f72b0db115ae21e",
+      measurementId: "G-Z2Q07MH9YE"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    let db;
+    try {
+      db = initializeFirestore(app, { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) });
+    } catch {
+      db = getFirestore(app);
+    }
+    const auth = getAuth(app);
+
+    window.openModal = function (id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.remove("hidden");
+      el.classList.add("flex");
+    };
+
+    window.closeModal = function (id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.add("hidden");
+      el.classList.remove("flex");
+    };
+
+    const customersCol = collection(db, "customers");
+    const valvesCol = collection(db, "valves");
+    const testsCol = collection(db, "tests");
+    const approvalsCol = collection(db, "approvals");
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const portalCustomerId = urlParams.get("musteri") || null;
+    if (portalCustomerId) {
+      document.body.classList.add("portal-mode");
+      document.getElementById("portal-banner").classList.remove("hidden");
+    }
+
+    let currentUser = null;
+    let customers = [], valves = [], tests = [], approvals = [];
+    const importedPdfBytesMap = new Map();
+
+    let activeValveFilter = "ALL", activePriorityFilter = "ALL";
+    let activeCustomerFilter = portalCustomerId || "ALL";
+    let activeTestFilter = "ALL", activeTestCustomerFilter = portalCustomerId || "ALL";
+    let calcForceUnit = "N", pendingConfirmAction = null;
+
+    function isAdmin() {
+      return !!(currentUser && currentUser.email && currentUser.email.toLowerCase() === ADMIN_EMAIL.toLowerCase());
+    }
+
+    function getCurrentTechName() {
+      if (!currentUser) return "";
+      return currentUser.displayName || currentUser.email.split("@")[0];
+    }
+
+    onAuthStateChanged(auth, (user) => {
+      currentUser = user;
+      const btnText = document.getElementById("auth-btn-text");
+      if (user) {
+        document.body.classList.add("auth-logged-in");
+        document.body.classList.toggle("is-admin", isAdmin());
+        btnText.textContent = (isAdmin() ? "Yönetici" : getCurrentTechName()) + " (Çıkış)";
+      } else {
+        document.body.classList.remove("auth-logged-in", "is-admin");
+        btnText.textContent = "Giriş Yap";
+      }
+      renderValves();
+      renderTests();
+      renderCustomerList();
+      renderApprovals();
+    });
+
+    document.getElementById("btn-auth-action").addEventListener("click", () => {
+      if (currentUser) {
+        signOut(auth).then(() => showToast("Çıkış yapıldı.", "info"));
+      } else {
+        const errBox = document.getElementById("auth-error-msg");
+        if (errBox) { errBox.textContent = ""; errBox.classList.add("hidden"); }
+        window.openModal("modal-auth");
+      }
+    });
+
+    document.getElementById("form-auth").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const errBox = document.getElementById("auth-error-msg");
+      if (errBox) { errBox.textContent = ""; errBox.classList.add("hidden"); }
+      try {
+        await signInWithEmailAndPassword(
+          auth,
+          document.getElementById("auth-email").value.trim(),
+          document.getElementById("auth-password").value
+        );
+        document.getElementById("form-auth").reset();
+        window.closeModal("modal-auth");
+        showToast("Giriş başarılı!");
+      } catch (err) {
+        const detail = err?.code ? ` (${err.code})` : "";
+        const msg = `E-posta veya şifre hatalı${detail}.`;
+        if (errBox) {
+          errBox.textContent = msg;
+          errBox.classList.remove("hidden");
+        }
+        showToast(msg, "error");
+      }
+    });
+
+    function showToast(msg, type = "success") {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.className = "no-print fixed top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl text-sm font-semibold shadow-xl border transition-all " +
+        (type === "error" ? "bg-red-950/95 border-red-500/50 text-red-200" : type === "info" ? "bg-slate-800/95 border-slate-600 text-slate-100" : "bg-emerald-950/95 border-emerald-500/50 text-emerald-200");
+      toast.classList.remove("hidden");
+      clearTimeout(toast._timer);
+      toast._timer = setTimeout(() => toast.classList.add("hidden"), 3000);
+    }
+
+    function openConfirm(message, onConfirm) {
+      document.getElementById("confirm-message").textContent = message;
+      pendingConfirmAction = onConfirm;
+      window.openModal("modal-confirm");
+    }
+
+    function escapeHtml(str) {
+      if (str == null) return "";
+      return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function sanitizeFileNamePart(name) {
+      const cleaned = String(name || "Musteri")
+        .replace(/[\\/:*?"<>|]+/g, "_")
+        .replace(/\s+/g, "_")
+        .replace(/^_+|_+$/g, "");
+      return cleaned || "Musteri";
+    }
+
+    function arrayBufferToBase64(bufferOrBytes) {
+      const bytes = bufferOrBytes instanceof Uint8Array ? bufferOrBytes : new Uint8Array(bufferOrBytes);
+      let binary = "";
+      const chunkSize = 0x8000;
+      for (let i = 0; i < bytes.length; i += chunkSize) {
+        binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunkSize));
+      }
+      return btoa(binary);
+    }
+
+    function base64ToUint8Array(base64) {
+      const binary = atob(base64);
+      const len = binary.length;
+      const bytes = new Uint8Array(len);
+      for (let i = 0; i < len; i++) {
+        bytes[i] = binary.charCodeAt(i);
+      }
+      return bytes;
+    }
+
+    function downloadOriginalPdfForValve(valveId) {
+      const v = valves.find(x => x.id === valveId);
+      const vTests = tests.filter(t => t.valveId === valveId);
+      const latestWithPdf = vTests.find(t => t.sourcePdfBase64 || (t.sourcePdfName && importedPdfBytesMap.has(t.sourcePdfName)));
+      const fileName = (latestWithPdf?.sourcePdfName || v?.sourcePdfName || `${v?.tagNo || "Rapor"}.pdf`);
+
+      let bytes = null;
+      if (latestWithPdf?.sourcePdfName && importedPdfBytesMap.has(latestWithPdf.sourcePdfName)) {
+        bytes = importedPdfBytesMap.get(latestWithPdf.sourcePdfName);
+      } else if (latestWithPdf?.sourcePdfBase64) {
+        bytes = base64ToUint8Array(latestWithPdf.sourcePdfBase64);
+      } else if (v?.sourcePdfName && importedPdfBytesMap.has(v.sourcePdfName)) {
+        bytes = importedPdfBytesMap.get(v.sourcePdfName);
+      } else if (v?.sourcePdfBase64) {
+        bytes = base64ToUint8Array(v.sourcePdfBase64);
+      }
+
+      if (!bytes) {
+        showToast("Bu valf için kayıtlı PDF dosyası bulunamadı. Detay penceresini açabilirsiniz.", "info");
+        openValveDetail(valveId);
+        return;
+      }
+
+      const blob = new Blob([bytes], { type: "application/pdf" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+      showToast(`${fileName} indirildi.`);
+    }
+
+    function getStatusBadge(s) {
+      if (s === "Uygun") return `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 shrink-0">Uygun</span>`;
+      if (s === "Bakım Gerekli") return `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-red-500/15 text-red-400 border border-red-500/30 shrink-0">Bakım Gerekli</span>`;
+      return `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-400 border border-amber-500/30 shrink-0">Revizyonda</span>`;
+    }
+
+    function getPriorityBadge(p) {
+      const val = p || "Normal";
+      if (val === "Kritik") return `<span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-red-500/20 text-red-300 border border-red-500/40 shrink-0">KRİTİK</span>`;
+      if (val === "Yüksek") return `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-orange-500/20 text-orange-300 border border-orange-500/40 shrink-0">Yüksek</span>`;
+      if (val === "Düşük") return `<span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-slate-700 text-slate-300 shrink-0">Düşük</span>`;
+      return `<span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-sky-500/15 text-sky-300 shrink-0">Normal</span>`;
+    }
+
+    function getDueBadge(d) {
+      if (!d) return "";
+      const today = new Date(); today.setHours(0, 0, 0, 0);
+      const due = new Date(d);
+      if (isNaN(due.getTime())) return "";
+      const diff = Math.ceil((due - today) / 86400000);
+      if (diff < 0) return `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-red-600/25 text-red-300 border border-red-500/40 shrink-0">Süresi Doldu (${Math.abs(diff)}g)</span>`;
+      if (diff <= 30) return `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40 shrink-0">Yaklaşıyor (${diff}g)</span>`;
+      return "";
+    }
+
+    function isDueSoonOrOverdue(d) {
+      if (!d) return false;
+      const today = new Date(); today.setHours(0, 0, 0, 0);
+      const due = new Date(d);
+      return !isNaN(due.getTime()) && Math.ceil((due - today) / 86400000) <= 30;
+    }
+
+    function todayISO() { return new Date().toISOString().split("T")[0]; }
+    function getCustomerNameById(cid) { return cleanCompanyName((customers.find(x => x.id === cid) || {}).name || ""); }
+    function getVisibleValves() { return portalCustomerId ? valves.filter(v => v.customerId === portalCustomerId) : valves; }
+    function getVisibleTests() {
+      if (!portalCustomerId) return tests;
+      const ids = new Set(getVisibleValves().map(v => v.id));
+      return tests.filter(t => t.customerId === portalCustomerId || ids.has(t.valveId));
+    }
+
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-panel").forEach(p => p.classList.add("hidden"));
+        document.getElementById(`tab-${btn.dataset.tab}`).classList.remove("hidden");
+        document.querySelectorAll(".nav-btn").forEach(b => b.className = "nav-btn flex flex-col items-center justify-center py-2 rounded-xl text-slate-400 hover:text-slate-200 transition");
+        btn.className = "nav-btn flex flex-col items-center justify-center py-2 rounded-xl text-orange-400 bg-orange-500/10 transition";
+        if (btn.dataset.tab === "rapor") populateReportSelector();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    });
+
+    document.querySelectorAll(".close-modal").forEach(btn => {
+      btn.addEventListener("click", () => window.closeModal(btn.dataset.close));
+    });
+
+    document.getElementById("btn-confirm-cancel").addEventListener("click", () => {
+      window.closeModal("modal-confirm");
+      pendingConfirmAction = null;
+    });
+    document.getElementById("btn-confirm-ok").addEventListener("click", async () => {
+      window.closeModal("modal-confirm");
+      if (pendingConfirmAction) { await pendingConfirmAction(); pendingConfirmAction = null; }
+    });
+
+    onSnapshot(query(customersCol, orderBy("name", "asc")), (snap) => {
+      customers = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      renderCustomerDropdowns();
+      renderCustomerList();
+      populateReportSelector();
+      if (portalCustomerId) {
+        const c = customers.find(x => x.id === portalCustomerId);
+        document.getElementById("portal-customer-title").textContent = c ? cleanCompanyName(c.name) : "Müşteri Bulunamadı";
+      }
+    });
+
+    onSnapshot(query(valvesCol, orderBy("tagNo", "asc")), (snap) => {
+      valves = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      renderValves();
+      populateTestValveDropdown();
+      populateReportSelector();
+    });
+
+    onSnapshot(query(testsCol, orderBy("createdAt", "desc")), (snap) => {
+      tests = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      renderTests();
+      populateReportSelector();
+    });
+
+    onSnapshot(query(approvalsCol, orderBy("createdAt", "desc")), (snap) => {
+      approvals = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      renderApprovals();
+    });
+
+    // Approvals
+    document.getElementById("btn-approvals-modal").addEventListener("click", () => {
+      renderApprovals();
+      window.openModal("modal-approvals");
+    });
+
+    function openDeleteRequestModal(type, targetId, label) {
+      document.getElementById("del-req-type").value = type;
+      document.getElementById("del-req-id").value = targetId;
+      document.getElementById("del-req-label").value = label;
+      document.getElementById("del-req-reason").value = "";
+      document.getElementById("del-req-info").textContent = `"${label}" kaydının silinmesi için yöneticiye talep gönderilecektir.`;
+      window.openModal("modal-delete-request");
+    }
+
+    document.getElementById("form-delete-request").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!currentUser) return showToast("Lütfen önce giriş yapın.", "error");
+      try {
+        await addDoc(approvalsCol, {
+          type: document.getElementById("del-req-type").value,
+          targetId: document.getElementById("del-req-id").value,
+          targetLabel: document.getElementById("del-req-label").value,
+          reason: document.getElementById("del-req-reason").value.trim(),
+          requestedBy: getCurrentTechName(),
+          requestedByEmail: currentUser.email,
+          status: "pending",
+          createdAt: serverTimestamp()
+        });
+        window.closeModal("modal-delete-request");
+        showToast("Silme talebi yönetici onayına gönderildi.");
+      } catch {
+        showToast("Talep gönderilemedi.", "error");
+      }
+    });
+
+    function renderApprovals() {
+      const pending = approvals.filter(a => a.status === "pending");
+      const badge = document.getElementById("approvals-badge");
+      if (pending.length > 0) {
+        badge.textContent = pending.length;
+        badge.classList.remove("hidden");
+      } else {
+        badge.classList.add("hidden");
+      }
+
+      const box = document.getElementById("approvals-list");
+      if (!box) return;
+      if (!approvals.length) {
+        box.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">Henüz onay talebi bulunmuyor.</p>`;
+        return;
+      }
+
+      box.innerHTML = approvals.map(a => {
+        const typeLabel = a.type === "valve_delete" ? "Valf Silme Talebi" :
+                          a.type === "valve_edit" ? "Valf Düzenleme Talebi" :
+                          a.type === "test_delete" ? "Test Silme Talebi" : "Talep";
+        const statusBadge = a.status === "pending"
+          ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40">Bekliyor</span>`
+          : a.status === "approved"
+          ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">Onaylandı</span>`
+          : `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-500/20 text-red-300 border border-red-500/40">Reddedildi</span>`;
+
+        return `
+          <div class="bg-slate-900/70 border border-slate-700 rounded-xl p-3.5 space-y-2 text-xs">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-bold text-orange-400">${typeLabel}: ${escapeHtml(a.targetLabel)}</span>
+              ${statusBadge}
+            </div>
+            <p class="text-slate-300"><b>Talep Eden:</b> ${escapeHtml(a.requestedBy)} (${escapeHtml(a.requestedByEmail || "")})</p>
+            <p class="text-slate-300"><b>Gerekçe:</b> ${escapeHtml(a.reason || "Belirtilmedi")}</p>
+            ${a.status === "pending" && isAdmin() ? `
+              <div class="flex justify-end gap-2 pt-1">
+                <button type="button" class="btn-reject-req px-3 py-1.5 rounded-lg bg-red-500/15 hover:bg-red-500/25 text-red-300 font-bold" data-id="${a.id}">Reddet</button>
+                <button type="button" class="btn-approve-req px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold" data-id="${a.id}">Onayla ve Uygula</button>
+              </div>
+            ` : ""}
+          </div>`;
+      }).join("");
+
+      box.querySelectorAll(".btn-approve-req").forEach(btn => btn.addEventListener("click", async () => {
+        const req = approvals.find(x => x.id === btn.dataset.id);
+        if (!req || !isAdmin()) return;
+        try {
+          if (req.type === "valve_delete") {
+            await deleteDoc(doc(db, "valves", req.targetId));
+          } else if (req.type === "test_delete") {
+            await deleteDoc(doc(db, "tests", req.targetId));
+          } else if (req.type === "valve_edit" && req.proposedData) {
+            await updateDoc(doc(db, "valves", req.targetId), { ...req.proposedData, updatedAt: serverTimestamp() });
+          }
+          await updateDoc(doc(db, "approvals", req.id), { status: "approved", resolvedAt: serverTimestamp() });
+          showToast("Talep onaylandı ve işlem uygulandı.");
+        } catch {
+          showToast("İşlem uygulanırken hata oluştu.", "error");
+        }
+      }));
+
+      box.querySelectorAll(".btn-reject-req").forEach(btn => btn.addEventListener("click", async () => {
+        if (!isAdmin()) return;
+        try {
+          await updateDoc(doc(db, "approvals", btn.dataset.id), { status: "rejected", resolvedAt: serverTimestamp() });
+          showToast("Talep reddedildi.", "info");
+        } catch {
+          showToast("İşlem başarısız.", "error");
+        }
+      }));
+    }
+
+    // Customers
+    function resetCustomerForm() {
+      document.getElementById("form-customer").reset();
+      document.getElementById("c-edit-id").value = "";
+      document.getElementById("c-form-title").textContent = "Yeni Müşteri Ekle";
+      document.getElementById("btn-save-customer").textContent = "+ Yeni Müşteri Ekle";
+      document.getElementById("btn-cancel-edit-customer").classList.add("hidden");
+    }
+
+    document.getElementById("btn-cancel-edit-customer").addEventListener("click", resetCustomerForm);
+
+    document.getElementById("btn-customers-modal").addEventListener("click", () => {
+      resetCustomerForm();
+      renderCustomerList();
+      window.openModal("modal-customers");
+    });
+
+    document.getElementById("form-customer").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!currentUser) return showToast("Lütfen önce giriş yapın.", "error");
+      const editId = document.getElementById("c-edit-id").value;
+      const newName = cleanCompanyName(document.getElementById("c-name").value.trim());
+      const newContact = document.getElementById("c-contact").value.trim();
+      if (!newName) return;
+
+      try {
+        if (editId) {
+          await updateDoc(doc(db, "customers", editId), {
+            name: newName,
+            contact: newContact,
+            updatedAt: serverTimestamp()
+          });
+          const relatedValves = valves.filter(v => v.customerId === editId);
+          for (const v of relatedValves) {
+            await updateDoc(doc(db, "valves", v.id), { customerName: newName, updatedAt: serverTimestamp() });
+          }
+          const relatedTests = tests.filter(t => t.customerId === editId);
+          for (const t of relatedTests) {
+            await updateDoc(doc(db, "tests", t.id), { customerName: newName });
+          }
+          resetCustomerForm();
+          showToast("Müşteri adı güncellendi.");
+        } else {
+          await addDoc(customersCol, {
+            name: newName,
+            contact: newContact,
+            createdAt: serverTimestamp()
+          });
+          resetCustomerForm();
+          showToast("Müşteri eklendi.");
+        }
+      } catch { showToast("Yetki hatası veya bağlantı sorunu.", "error"); }
+    });
+
+    function renderCustomerDropdowns() {
+      const prevValveFilter = activeCustomerFilter;
+      const prevTestFilter = activeTestCustomerFilter;
+      const opts = customers.map(c => `<option value="${c.id}">${escapeHtml(cleanCompanyName(c.name))}</option>`).join("");
+      document.getElementById("v-customer").innerHTML = `<option value="">Müşteri seçiniz (Opsiyonel)...</option>` + opts;
+
+      const vSel = document.getElementById("valve-customer-filter");
+      vSel.innerHTML = `<option value="ALL">Tüm Müşteriler</option>` + opts;
+      if (prevValveFilter && Array.from(vSel.options).some(o => o.value === prevValveFilter)) {
+        vSel.value = prevValveFilter;
+      } else {
+        activeCustomerFilter = "ALL";
+        vSel.value = "ALL";
+      }
+
+      const tSel = document.getElementById("test-customer-filter");
+      tSel.innerHTML = `<option value="ALL">Tüm Müşteriler</option>` + opts;
+      if (prevTestFilter && Array.from(tSel.options).some(o => o.value === prevTestFilter)) {
+        tSel.value = prevTestFilter;
+      } else {
+        activeTestCustomerFilter = "ALL";
+        tSel.value = "ALL";
+      }
+    }
+
+    function renderCustomerList() {
+      const box = document.getElementById("customer-list");
+      if (!customers.length) return box.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">Henüz müşteri yok.</p>`;
+      const baseUrl = window.location.href.split("?")[0];
+      box.innerHTML = customers.map(c => {
+        const cleanName = cleanCompanyName(c.name);
+        const shareUrl = `${baseUrl}?musteri=${c.id}`;
+        return `
+          <div class="bg-slate-900/70 border border-slate-700 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div class="min-w-0"><p class="text-sm font-bold text-white break-words">${escapeHtml(cleanName)}</p>${c.contact ? `<p class="text-[11px] text-slate-400 truncate">${escapeHtml(c.contact)}</p>` : ""}</div>
+            <div class="flex items-center gap-1.5 shrink-0 flex-wrap">
+              <button type="button" class="edit-customer px-2.5 py-1.5 rounded-lg bg-orange-500/20 hover:bg-orange-500/30 text-orange-300 border border-orange-500/40 text-xs font-bold" data-id="${c.id}">Düzenle</button>
+              <button type="button" class="copy-portal-link px-2.5 py-1.5 rounded-lg bg-sky-500/15 text-sky-300 border border-sky-500/30 text-xs font-semibold" data-url="${shareUrl}">Linki Kopyala</button>
+              <button type="button" class="super-admin-only delete-customer px-2 py-1.5 rounded-lg bg-red-500/10 text-red-400 text-xs font-semibold" data-id="${c.id}">Sil</button>
+            </div>
+          </div>`;
+      }).join("");
+
+      box.querySelectorAll(".edit-customer").forEach(b => b.addEventListener("click", () => {
+        const cust = customers.find(x => x.id === b.dataset.id);
+        if (!cust) return;
+        document.getElementById("c-edit-id").value = cust.id;
+        document.getElementById("c-name").value = cleanCompanyName(cust.name || "");
+        document.getElementById("c-contact").value = cust.contact || "";
+        document.getElementById("c-form-title").textContent = "Müşteri Adını Düzenle";
+        document.getElementById("btn-save-customer").textContent = "Değişiklikleri Kaydet";
+        document.getElementById("btn-cancel-edit-customer").classList.remove("hidden");
+        document.getElementById("c-name").focus();
+      }));
+
+      box.querySelectorAll(".copy-portal-link").forEach(b => b.addEventListener("click", () => {
+        navigator.clipboard.writeText(b.dataset.url).then(() => showToast("Müşteri takip linki kopyalandı!"));
+      }));
+      box.querySelectorAll(".delete-customer").forEach(b => b.addEventListener("click", () => {
+        openConfirm("Bu müşteriyi silmek istediğinize emin misiniz?", async () => {
+          await deleteDoc(doc(db, "customers", b.dataset.id));
+          showToast("Müşteri silindi.");
+        });
+      }));
+    }
+
+    document.getElementById("valve-customer-filter").addEventListener("change", e => { activeCustomerFilter = e.target.value; renderValves(); });
+    document.getElementById("test-customer-filter").addEventListener("change", e => { activeTestCustomerFilter = e.target.value; renderTests(); });
+
+    // Valves
+    function renderValves() {
+      const visible = getVisibleValves();
+      document.getElementById("kpi-total").textContent = visible.length;
+      document.getElementById("kpi-ok").textContent = visible.filter(v => v.status === "Uygun").length;
+      document.getElementById("kpi-alert").textContent = visible.filter(v => v.status === "Bakım Gerekli" || v.status === "Revizyonda").length;
+      document.getElementById("kpi-due").textContent = visible.filter(v => isDueSoonOrOverdue(v.nextTestDate)).length;
+
+      const q = document.getElementById("valve-search").value.trim().toLowerCase();
+      const filtered = visible.filter(v => {
+        const cName = (getCustomerNameById(v.customerId) || cleanCompanyName(v.customerName) || "").toLowerCase();
+        return (activeValveFilter === "ALL" || v.status === activeValveFilter) &&
+          (activePriorityFilter === "ALL" || (v.priority || "Normal") === activePriorityFilter) &&
+          (activeCustomerFilter === "ALL" || v.customerId === activeCustomerFilter) &&
+          (!q || (v.tagNo || "").toLowerCase().includes(q) || (v.serialNo || "").toLowerCase().includes(q) || (v.location || "").toLowerCase().includes(q) || cName.includes(q));
+      });
+
+      const container = document.getElementById("valve-list");
+      if (!filtered.length) return container.innerHTML = `<div class="col-span-full bg-slate-800/60 border border-dashed border-slate-700 rounded-2xl p-8 text-center text-slate-400 text-sm">Gösterilecek valf kaydı bulunamadı.</div>`;
+
+      container.innerHTML = filtered.map(v => {
+        const cName = getCustomerNameById(v.customerId) || cleanCompanyName(v.customerName);
+        const hasPdf = !!(v.sourcePdfName || v.sourcePdfBase64 || tests.some(t => t.valveId === v.id && (t.sourcePdfName || t.sourcePdfBase64)));
+        return `
+        <div class="bg-slate-800 border border-slate-700/80 rounded-2xl p-4 shadow-sm flex flex-col justify-between gap-3 min-w-0">
+          <div class="cursor-pointer valve-open-detail min-w-0" data-id="${v.id}">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <h3 class="text-base font-extrabold text-white truncate">${escapeHtml(v.tagNo)}</h3>
+                  ${getPriorityBadge(v.priority)} ${getDueBadge(v.nextTestDate)}
+                </div>
+                <p class="text-xs text-slate-400 mt-1 truncate">${cName ? `<span class="text-sky-400 font-semibold">${escapeHtml(cName)}</span> • ` : ""}${escapeHtml(v.location || "Lokasyon yok")}</p>
+              </div>
+              ${getStatusBadge(v.status)}
+            </div>
+            <div class="grid grid-cols-3 gap-2 mt-3 pt-3 border-t border-slate-700/70 text-xs">
+              <div><span class="text-slate-400 block text-[11px]">Set Basıncı</span><span class="font-bold text-orange-400">${v.setPressure ?? "—"} bar</span></div>
+              <div><span class="text-slate-400 block text-[11px]">Son Test</span><span class="font-semibold text-slate-200">${v.lastTestDate || "—"}</span></div>
+              <div><span class="text-slate-400 block text-[11px]">Sonraki Bakım</span><span class="font-semibold text-slate-200">${v.nextTestDate || "—"}</span></div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 pt-2 border-t border-slate-700/60 flex-wrap">
+            <div class="flex-1 flex items-center gap-1.5 min-w-[160px]">
+              <button type="button" class="valve-open-detail flex-1 py-2 px-2.5 rounded-xl bg-slate-700/70 hover:bg-slate-700 text-slate-100 text-xs font-semibold truncate" data-id="${v.id}">Detay / Geçmiş</button>
+              <button type="button" class="valve-pdf-download py-2 px-2.5 rounded-xl ${hasPdf ? "bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/40" : "bg-slate-700/40 text-slate-400 border border-slate-700"} text-xs font-bold shrink-0" data-id="${v.id}" title="Orijinal PDF Dosyasını İndir">PDF</button>
+            </div>
+            <button type="button" class="admin-only super-admin-only valve-edit px-3 py-2 rounded-xl bg-slate-700/70 text-orange-400 text-xs font-semibold" data-id="${v.id}">Düzenle</button>
+            <button type="button" class="admin-only super-admin-only valve-delete px-3 py-2 rounded-xl bg-red-500/10 text-red-400 text-xs font-semibold" data-id="${v.id}">Sil</button>
+            <button type="button" class="admin-only tech-only valve-req-edit px-2.5 py-2 rounded-xl bg-amber-500/15 text-amber-300 text-xs font-semibold" data-id="${v.id}">Düzenleme Talebi</button>
+            <button type="button" class="admin-only tech-only valve-req-delete px-2.5 py-2 rounded-xl bg-red-500/10 text-red-300 text-xs font-semibold" data-id="${v.id}" data-label="${escapeHtml(v.tagNo)}">Silme Talebi</button>
+          </div>
+        </div>`;
+      }).join("");
+
+      container.querySelectorAll(".valve-open-detail").forEach(el => el.addEventListener("click", () => openValveDetail(el.dataset.id)));
+      container.querySelectorAll(".valve-pdf-download").forEach(el => el.addEventListener("click", (e) => {
+        e.stopPropagation();
+        downloadOriginalPdfForValve(el.dataset.id);
+      }));
+      container.querySelectorAll(".valve-edit").forEach(el => el.addEventListener("click", () => openValveForm(el.dataset.id)));
+      container.querySelectorAll(".valve-req-edit").forEach(el => el.addEventListener("click", () => openValveForm(el.dataset.id)));
+      container.querySelectorAll(".valve-delete").forEach(el => el.addEventListener("click", () => {
+        openConfirm("Bu valfi silmek istediğinize emin misiniz?", async () => {
+          await deleteDoc(doc(db, "valves", el.dataset.id));
+          showToast("Valf silindi.");
+        });
+      }));
+      container.querySelectorAll(".valve-req-delete").forEach(el => el.addEventListener("click", () => {
+        openDeleteRequestModal("valve_delete", el.dataset.id, el.dataset.label);
+      }));
+    }
+
+    document.getElementById("valve-search").addEventListener("input", renderValves);
+    document.querySelectorAll(".valve-filter-pill").forEach(pill => pill.addEventListener("click", () => {
+      activeValveFilter = pill.dataset.filter;
+      document.querySelectorAll(".valve-filter-pill").forEach(p => p.className = "valve-filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700 shrink-0 transition");
+      pill.className = "valve-filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-orange-500 text-white shrink-0 transition";
+      renderValves();
+    }));
+    document.querySelectorAll(".prio-filter-pill").forEach(pill => pill.addEventListener("click", () => {
+      activePriorityFilter = pill.dataset.prio;
+      document.querySelectorAll(".prio-filter-pill").forEach(p => p.classList.remove("ring-2", "ring-orange-400"));
+      pill.classList.add("ring-2", "ring-orange-400");
+      renderValves();
+    }));
+
+    function openValveForm(valveId = null) {
+      document.getElementById("form-valve").reset();
+      document.getElementById("valve-id").value = "";
+      const reasonBox = document.getElementById("v-edit-reason-box");
+      const reasonInput = document.getElementById("v-edit-reason");
+      const submitBtn = document.getElementById("btn-valve-submit");
+
+      if (valveId) {
+        const v = valves.find(x => x.id === valveId);
+        if (!v) return;
+        const isTechReq = !isAdmin();
+        document.getElementById("modal-valve-title").textContent = isTechReq ? `Düzenleme Talebi: ${v.tagNo}` : `Valf Düzenle: ${v.tagNo}`;
+        document.getElementById("valve-id").value = v.id;
+        document.getElementById("v-customer").value = v.customerId || "";
+        document.getElementById("v-tag").value = v.tagNo || "";
+        document.getElementById("v-serial").value = v.serialNo || "";
+        document.getElementById("v-brand").value = v.brandModel || "";
+        document.getElementById("v-location").value = v.location || "";
+        document.getElementById("v-setp").value = v.setPressure ?? "";
+        document.getElementById("v-seat").value = v.seatDiameter ?? "";
+        document.getElementById("v-conn").value = v.connectionSize || "";
+        document.getElementById("v-status").value = v.status || "Uygun";
+        document.getElementById("v-priority").value = v.priority || "Normal";
+        document.getElementById("v-next-date").value = v.nextTestDate || "";
+        document.getElementById("v-notes").value = v.notes || "";
+
+        if (isTechReq) {
+          reasonBox.classList.remove("hidden");
+          reasonInput.required = true;
+          submitBtn.textContent = "Onaya Gönder";
+        } else {
+          reasonBox.classList.add("hidden");
+          reasonInput.required = false;
+          submitBtn.textContent = "Kaydet";
+        }
+      } else {
+        document.getElementById("modal-valve-title").textContent = "Yeni Valf Ekle";
+        reasonBox.classList.add("hidden");
+        reasonInput.required = false;
+        submitBtn.textContent = "Kaydet";
+      }
+      window.openModal("modal-valve");
+    }
+
+    document.getElementById("btn-add-valve").addEventListener("click", () => openValveForm(null));
+
+    document.getElementById("form-valve").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!currentUser) return showToast("Lütfen önce giriş yapın.", "error");
+      const id = document.getElementById("valve-id").value;
+      const cid = document.getElementById("v-customer").value;
+      const payload = {
+        customerId: cid || null,
+        customerName: cid ? getCustomerNameById(cid) : "",
+        tagNo: document.getElementById("v-tag").value.trim(),
+        serialNo: document.getElementById("v-serial").value.trim(),
+        brandModel: document.getElementById("v-brand").value.trim(),
+        location: document.getElementById("v-location").value.trim(),
+        setPressure: parseFloat(document.getElementById("v-setp").value) || 0,
+        seatDiameter: document.getElementById("v-seat").value ? parseFloat(document.getElementById("v-seat").value) : null,
+        connectionSize: document.getElementById("v-conn").value.trim(),
+        status: document.getElementById("v-status").value,
+        priority: document.getElementById("v-priority").value,
+        nextTestDate: document.getElementById("v-next-date").value || "",
+        notes: document.getElementById("v-notes").value.trim()
+      };
+      try {
+        if (id) {
+          if (isAdmin()) {
+            await updateDoc(doc(db, "valves", id), { ...payload, updatedAt: serverTimestamp() });
+            showToast("Valf güncellendi.");
+          } else {
+            await addDoc(approvalsCol, {
+              type: "valve_edit",
+              targetId: id,
+              targetLabel: payload.tagNo,
+              reason: document.getElementById("v-edit-reason").value.trim(),
+              proposedData: payload,
+              requestedBy: getCurrentTechName(),
+              requestedByEmail: currentUser.email,
+              status: "pending",
+              createdAt: serverTimestamp()
+            });
+            showToast("Düzenleme talebi yönetici onayına gönderildi.");
+          }
+        } else {
+          await addDoc(valvesCol, { ...payload, createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
+          showToast("Valf eklendi.");
+        }
+        window.closeModal("modal-valve");
+      } catch { showToast("Yetki hatası.", "error"); }
+    });
+
+    function openValveDetail(valveId) {
+      const v = valves.find(x => x.id === valveId);
+      if (!v) return;
+      const vTests = tests.filter(t => t.valveId === valveId);
+      const cName = getCustomerNameById(v.customerId) || cleanCompanyName(v.customerName);
+      const pdfName = v.sourcePdfName || vTests.find(t => t.sourcePdfName)?.sourcePdfName || "";
+
+      document.getElementById("detail-valve-title").textContent = `${v.tagNo} — Teknik Detay`;
+      document.getElementById("detail-valve-body").innerHTML = `
+        <div class="bg-slate-900/70 border border-slate-700 rounded-xl p-3.5 text-xs space-y-2">
+          <div class="flex justify-between items-center gap-2">${getPriorityBadge(v.priority)} ${getStatusBadge(v.status)}</div>
+          <p><b>Firma:</b> ${escapeHtml(cName || "—")} | <b>Seri No:</b> ${escapeHtml(v.serialNo || "—")}</p>
+          <p><b>Marka/Model:</b> ${escapeHtml(v.brandModel || "—")} | <b>Size:</b> ${escapeHtml(v.connectionSize || "—")}</p>
+          <p><b>Lokasyon:</b> ${escapeHtml(v.location || "—")}</p>
+          <p><b>Set Basıncı:</b> ${v.setPressure ?? "—"} bar | <b>Sonraki Bakım:</b> ${v.nextTestDate || "—"}</p>
+          <div class="pt-1 flex items-center justify-between gap-2 border-t border-slate-800">
+            <span class="text-slate-400 truncate"><b>PDF:</b> ${escapeHtml(pdfName || "Eklenmemiş")}</span>
+            <button type="button" id="btn-detail-download-pdf" class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs shrink-0">PDF İndir</button>
+          </div>
+        </div>
+        <div class="space-y-2">
+          <h4 class="text-xs font-bold text-slate-400">Test Geçmişi (${vTests.length})</h4>
+          ${vTests.length ? vTests.map(t => `
+            <div class="bg-slate-900/70 border border-slate-700 rounded-xl p-3 text-xs space-y-1">
+              <div class="flex justify-between font-bold"><span>${t.date} • ${escapeHtml(t.environment)}</span><span class="${t.result === "Geçti" ? "text-emerald-400" : "text-red-400"}">${escapeHtml(t.overallResult || t.result)}</span></div>
+              <p class="text-slate-300">Açma: <b class="text-orange-400">${t.openingPressure ?? "—"} bar</b>${t.test1Pressure != null ? ` • Test 1: ${t.test1Pressure} bar` : ""}${t.test2Pressure != null ? ` • Test 2: ${t.test2Pressure} bar` : ""}${t.test3Pressure != null ? ` • Test 3: ${t.test3Pressure} bar` : ""}${t.averageSetPressure != null ? ` • Ort: ${t.averageSetPressure} bar` : ""}</p>
+              <p class="text-slate-400">Pulling Force: ${t.appliedForce != null ? `${t.appliedForce} N` : "—"} • Hat Basıncı: ${t.linePressure != null ? `${t.linePressure} bar` : "—"} • Sonraki Test: ${escapeHtml(t.nextDateTest || "—")} • Teknisyen: ${escapeHtml(t.technician || "—")}</p>
+            </div>`).join("") : `<p class="text-xs text-slate-500">Test kaydı yok.</p>`}
+        </div>`;
+
+      document.getElementById("btn-detail-download-pdf")?.addEventListener("click", () => downloadOriginalPdfForValve(valveId));
+      window.openModal("modal-valve-detail");
+    }
+
+    // Tests
+    function populateTestValveDropdown() {
+      const sel = document.getElementById("t-valve");
+      sel.innerHTML = `<option value="">Valf seçiniz...</option>` + valves.map(v => `<option value="${v.id}">${escapeHtml(v.tagNo)} — ${escapeHtml(v.location)} (${v.setPressure} bar)</option>`).join("");
+    }
+
+    function isDuplicateTestRecord(valveId, dateStr, openingPressure) {
+      return tests.some(t =>
+        t.valveId === valveId &&
+        t.date === dateStr &&
+        Number(t.openingPressure) === Number(openingPressure)
+      );
+    }
+
+    document.getElementById("btn-add-test").addEventListener("click", () => {
+      if (!currentUser) return showToast("Lütfen önce giriş yapın.", "error");
+      if (!valves.length) return showToast("Önce en az bir valf ekleyin.", "error");
+      document.getElementById("form-test").reset();
+      document.getElementById("t-date").value = todayISO();
+      document.getElementById("t-tech").value = getCurrentTechName();
+      window.openModal("modal-test");
+    });
+
+    document.getElementById("form-test").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!currentUser) return showToast("Lütfen önce giriş yapın.", "error");
+      const v = valves.find(x => x.id === document.getElementById("t-valve").value);
+      if (!v) return;
+      const openP = parseFloat(document.getElementById("t-openp").value);
+      const dateStr = document.getElementById("t-date").value;
+
+      if (isDuplicateTestRecord(v.id, dateStr, openP)) {
+        return showToast("Bu valf için aynı tarih ve açma basıncıyla test kaydı zaten mevcut.", "error");
+      }
+
+      const devPct = v.setPressure ? ((openP - v.setPressure) / v.setPressure) * 100 : null;
+      const resultStr = document.getElementById("t-result").value;
+      const lineP = document.getElementById("t-linep").value ? parseFloat(document.getElementById("t-linep").value) : null;
+      const pullForce = document.getElementById("t-force").value ? parseFloat(document.getElementById("t-force").value) : null;
+      const cName = getCustomerNameById(v.customerId) || cleanCompanyName(v.customerName) || "";
+
+      try {
+        await addDoc(testsCol, {
+          customerId: v.customerId || null,
+          customerName: cName,
+          valveId: v.id,
+          valveTag: v.tagNo,
+          valveLocation: v.location || "",
+          valveSetPressure: v.setPressure || 0,
+          environment: document.getElementById("t-env").value,
+          date: dateStr,
+          technician: getCurrentTechName(),
+          technicianUid: currentUser.uid,
+          linePressure: lineP,
+          appliedForce: pullForce,
+          openingPressure: openP,
+          closingPressure: document.getElementById("t-closep").value ? parseFloat(document.getElementById("t-closep").value) : null,
+          test1Pressure: null,
+          test2Pressure: null,
+          test3Pressure: null,
+          averageSetPressure: openP,
+          nextDateTest: v.nextTestDate || "",
+          overallResult: resultStr,
+          deviationPct: devPct,
+          seatOperation: document.getElementById("t-seat-op").value,
+          result: resultStr,
+          notes: document.getElementById("t-notes").value.trim(),
+          createdAt: serverTimestamp()
+        });
+        await updateDoc(doc(db, "valves", v.id), {
+          lastTestDate: dateStr,
+          status: resultStr === "Geçti" ? "Uygun" : "Bakım Gerekli",
+          updatedAt: serverTimestamp()
+        });
+        window.closeModal("modal-test");
+        showToast("Test kaydedildi.");
+      } catch { showToast("Yetki hatası.", "error"); }
+    });
+
+    function renderTests() {
+      const filtered = getVisibleTests().filter(t => (activeTestFilter === "ALL" || t.environment === activeTestFilter) && (activeTestCustomerFilter === "ALL" || t.customerId === activeTestCustomerFilter));
+      const container = document.getElementById("test-list");
+      if (!filtered.length) return container.innerHTML = `<div class="bg-slate-800/60 border border-dashed border-slate-700 rounded-2xl p-8 text-center text-slate-400 text-sm">Test kaydı bulunmuyor.</div>`;
+
+      container.innerHTML = filtered.map(t => {
+        const cName = getCustomerNameById(t.customerId) || cleanCompanyName(t.customerName);
+        return `
+        <div class="bg-slate-800 border border-slate-700/80 rounded-2xl p-4 space-y-2">
+          <div class="flex justify-between items-start gap-2">
+            <div class="min-w-0">
+              <span class="text-base font-extrabold text-white">${escapeHtml(t.valveTag)}</span>
+              ${cName ? `<span class="ml-2 text-xs font-semibold text-sky-400">${escapeHtml(cName)}</span>` : ""}
+              <span class="ml-2 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-sky-500/15 text-sky-400">${escapeHtml(t.environment)}</span>
+              <p class="text-xs text-slate-400 mt-0.5">${escapeHtml(t.date)} • ${escapeHtml(t.technician || "—")}</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-full text-xs font-bold shrink-0 ${t.result === "Geçti" ? "bg-emerald-500/15 text-emerald-400" : "bg-red-500/15 text-red-400"}">${escapeHtml(t.overallResult || t.result)}</span>
+          </div>
+          <p class="text-xs text-slate-300">
+            Açma: <b class="text-orange-400">${t.openingPressure ?? "—"} bar</b>
+            ${t.test1Pressure != null ? ` | Test 1: <b>${t.test1Pressure} bar</b>` : ""}
+            ${t.test2Pressure != null ? ` | Test 2: <b>${t.test2Pressure} bar</b>` : ""}
+            ${t.test3Pressure != null ? ` | Test 3: <b>${t.test3Pressure} bar</b>` : ""}
+            ${t.averageSetPressure != null ? ` | Ort: <b>${t.averageSetPressure} bar</b>` : ""}
+          </p>
+          <p class="text-xs text-slate-400">
+            Pulling Force: <b>${t.appliedForce != null ? `${t.appliedForce} N` : "—"}</b>
+            | Hat Basıncı: <b>${t.linePressure != null ? `${t.linePressure} bar` : "—"}</b>
+            | Sonraki Test: <b>${escapeHtml(t.nextDateTest || "—")}</b>
+            | İşlem: ${escapeHtml(t.seatOperation || "—")}
+          </p>
+          <div class="admin-only flex justify-end gap-2">
+            <button type="button" class="super-admin-only test-delete text-xs text-red-400 px-2.5 py-1 rounded-lg bg-red-500/10" data-id="${t.id}">Sil</button>
+            <button type="button" class="tech-only test-req-delete text-xs text-amber-300 px-2.5 py-1 rounded-lg bg-amber-500/15" data-id="${t.id}" data-label="${escapeHtml(t.valveTag)} (${escapeHtml(t.date)})">Silme Talebi</button>
+          </div>
+        </div>`).join("");
+
+      container.querySelectorAll(".test-delete").forEach(b => b.addEventListener("click", () => {
+        openConfirm("Bu test kaydını silmek istiyor musunuz?", async () => {
+          await deleteDoc(doc(db, "tests", b.dataset.id));
+          showToast("Test kaydı silindi.");
+        });
+      }));
+      container.querySelectorAll(".test-req-delete").forEach(b => b.addEventListener("click", () => {
+        openDeleteRequestModal("test_delete", b.dataset.id, b.dataset.label);
+      }));
+    }
+
+    document.querySelectorAll(".test-filter-pill").forEach(pill => pill.addEventListener("click", () => {
+      activeTestFilter = pill.dataset.testFilter;
+      document.querySelectorAll(".test-filter-pill").forEach(p => p.className = "test-filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700 shrink-0");
+      pill.className = "test-filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-orange-500 text-white shrink-0";
+      renderTests();
+    }));
+
+    // Calculators
+    function calcPreVenTest() {
+      const d = parseFloat(document.getElementById("calc-d").value);
+      const pHat = parseFloat(document.getElementById("calc-phat").value);
+      const fVal = parseFloat(document.getElementById("calc-f").value);
+      if (!isNaN(d) && d > 0) {
+        const a = Math.PI * Math.pow(d / 2, 2);
+        document.getElementById("res-area-mm2").textContent = `${a.toFixed(2)} mm²`;
+        document.getElementById("res-area-cm2").textContent = `${(a / 100).toFixed(2)} cm²`;
+        document.getElementById("res-pset").textContent = (!isNaN(pHat) && !isNaN(fVal)) ? `${(pHat + ((calcForceUnit === "kgf" ? fVal * 9.80665 : fVal) / a) * 10).toFixed(2)} bar` : "— bar";
+      }
+    }
+    ["calc-d", "calc-phat", "calc-f"].forEach(id => document.getElementById(id).addEventListener("input", calcPreVenTest));
+    document.getElementById("unit-n").addEventListener("click", () => { calcForceUnit = "N"; calcPreVenTest(); });
+    document.getElementById("unit-kgf").addEventListener("click", () => { calcForceUnit = "kgf"; calcPreVenTest(); });
+
+    function calcTolerance() {
+      const s = parseFloat(document.getElementById("tol-set").value), m = parseFloat(document.getElementById("tol-meas").value);
+      if (isNaN(s) || s <= 0) return;
+      document.getElementById("tol-min").textContent = `${(s * 0.97).toFixed(2)} bar`;
+      document.getElementById("tol-max").textContent = `${(s * 1.03).toFixed(2)} bar`;
+      if (!isNaN(m)) {
+        const pct = ((m - s) / s) * 100;
+        document.getElementById("tol-diff").textContent = `${pct > 0 ? "+" : ""}${pct.toFixed(2)}%`;
+        const b = document.getElementById("tol-banner");
+        b.classList.remove("hidden");
+        b.className = "rounded-xl p-3 text-center font-bold text-sm " + (Math.abs(pct) <= 3 ? "bg-emerald-500/15 text-emerald-400" : "bg-red-500/15 text-red-400");
+        b.textContent = Math.abs(pct) <= 3 ? "✓ UYGUN (±%3)" : "✕ TOLERANS DIŞI";
+      }
+    }
+    document.getElementById("tol-set").addEventListener("input", calcTolerance);
+    document.getElementById("tol-meas").addEventListener("input", calcTolerance);
+
+    ["conv-bar", "conv-psi", "conv-mpa", "conv-kgcm2"].forEach(id => {
+      document.getElementById(id).addEventListener("input", e => {
+        const v = parseFloat(e.target.value);
+        if (isNaN(v)) return;
+        let bar = v;
+        if (id === "conv-psi") bar = v / 14.5037738;
+        if (id === "conv-mpa") bar = v * 10;
+        if (id === "conv-kgcm2") bar = v / 1.0197162;
+        if (id !== "conv-bar") document.getElementById("conv-bar").value = bar.toFixed(4);
+        if (id !== "conv-psi") document.getElementById("conv-psi").value = (bar * 14.5037738).toFixed(3);
+        if (id !== "conv-mpa") document.getElementById("conv-mpa").value = (bar / 10).toFixed(4);
+        if (id !== "conv-kgcm2") document.getElementById("conv-kgcm2").value = (bar * 1.0197162).toFixed(4);
+      });
+    });
+
+    // Reports & Customer-Based Separate PDF Export + Original PDF Attachment
+    function getCustomerGroupsForReport() {
+      const map = new Map();
+
+      customers.forEach(c => {
+        map.set(c.id, {
+          key: c.id,
+          customerName: cleanCompanyName(c.name),
+          valves: [],
+          tests: [],
+          sourcePdfNames: new Set()
+        });
+      });
+
+      getVisibleValves().forEach(v => {
+        const name = (getCustomerNameById(v.customerId) || cleanCompanyName(v.customerName) || "Firma Belirtilmemiş").trim();
+        const key = v.customerId || `name:${name.toLowerCase()}`;
+        if (!map.has(key)) {
+          map.set(key, { key, customerName: name, valves: [], tests: [], sourcePdfNames: new Set() });
+        }
+        const grp = map.get(key);
+        grp.valves.push(v);
+        if (v.sourcePdfName) grp.sourcePdfNames.add(v.sourcePdfName);
+      });
+
+      getVisibleTests().forEach(t => {
+        const name = (getCustomerNameById(t.customerId) || cleanCompanyName(t.customerName) || "Firma Belirtilmemiş").trim();
+        const key = t.customerId || `name:${name.toLowerCase()}`;
+        if (!map.has(key)) {
+          map.set(key, { key, customerName: name, valves: [], tests: [], sourcePdfNames: new Set() });
+        }
+        const grp = map.get(key);
+        grp.tests.push(t);
+        if (t.sourcePdfName) grp.sourcePdfNames.add(t.sourcePdfName);
+      });
+
+      return Array.from(map.values()).filter(g => g.valves.length > 0 || g.tests.length > 0);
+    }
+
+    function buildCustomerReportHtml(group) {
+      const pdfList = Array.from(group.sourcePdfNames || []);
+      const valveRows = group.valves.map(v => `
+        <tr class="border-b border-slate-200">
+          <td class="py-1.5 pr-2 font-bold">${escapeHtml(v.tagNo || "—")}</td>
+          <td class="py-1.5 px-2">${escapeHtml(v.serialNo || "—")}</td>
+          <td class="py-1.5 px-2">${escapeHtml(v.brandModel || "—")}</td>
+          <td class="py-1.5 px-2">${escapeHtml(v.location || "—")}</td>
+          <td class="py-1.5 px-2">${v.setPressure ?? "—"} bar</td>
+          <td class="py-1.5 px-2">${escapeHtml(v.lastTestDate || "—")}</td>
+          <td class="py-1.5 pl-2">${escapeHtml(v.nextTestDate || "—")}</td>
+        </tr>`).join("");
+
+      const testRows = group.tests.map(t => `
+        <tr class="border-b border-slate-200">
+          <td class="py-1.5 pr-2 font-bold">${escapeHtml(t.valveTag || "—")}</td>
+          <td class="py-1.5 px-2">${escapeHtml(t.environment || "—")}</td>
+          <td class="py-1.5 px-2">${escapeHtml(t.date || "—")}</td>
+          <td class="py-1.5 px-2">${t.test1Pressure != null ? `${t.test1Pressure} bar` : "—"}</td>
+          <td class="py-1.5 px-2">${t.test2Pressure != null ? `${t.test2Pressure} bar` : "—"}</td>
+          <td class="py-1.5 px-2">${t.test3Pressure != null ? `${t.test3Pressure} bar` : "—"}</td>
+          <td class="py-1.5 px-2">${t.averageSetPressure != null ? `${t.averageSetPressure} bar` : `${t.openingPressure ?? "—"} bar`}</td>
+          <td class="py-1.5 px-2">${t.appliedForce != null ? `${t.appliedForce} N` : "—"}</td>
+          <td class="py-1.5 px-2">${t.linePressure != null ? `${t.linePressure} bar` : "—"}</td>
+          <td class="py-1.5 px-2">${escapeHtml(t.nextDateTest || "—")}</td>
+          <td class="py-1.5 pl-2 font-bold">${escapeHtml(t.overallResult || t.result || "—")}</td>
+        </tr>`).join("");
+
+      return `
+        <div class="text-left space-y-5 text-slate-900">
+          <div class="border-b-2 border-slate-900 pb-3 flex flex-wrap items-baseline justify-between gap-2">
+            <div>
+              <h2 class="text-lg font-extrabold tracking-tight">MÜŞTERİ EMNİYET VALFİ TEST RAPORU</h2>
+              <p class="text-xs text-slate-600 mt-0.5"><b>Müşteri / Firma:</b> ${escapeHtml(group.customerName)}</p>
+              ${pdfList.length ? `<p class="text-[11px] text-slate-600 mt-0.5"><b>Eklenen Orijinal PDF Dosyaları:</b> ${escapeHtml(pdfList.join(", "))}</p>` : ""}
+            </div>
+            <p class="text-xs text-slate-600"><b>Tarih:</b> ${todayISO()}</p>
+          </div>
+
+          <div class="space-y-2">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-700">Valf Envanteri (${group.valves.length})</h3>
+            <table class="w-full text-[11px] border-collapse">
+              <thead>
+                <tr class="border-b border-slate-400 text-left bg-slate-100">
+                  <th class="py-1.5 pr-2">Tag No</th>
+                  <th class="py-1.5 px-2">Seri No</th>
+                  <th class="py-1.5 px-2">Marka/Model</th>
+                  <th class="py-1.5 px-2">Lokasyon</th>
+                  <th class="py-1.5 px-2">Set</th>
+                  <th class="py-1.5 px-2">Son Test</th>
+                  <th class="py-1.5 pl-2">Sonraki</th>
+                </tr>
+              </thead>
+              <tbody>${valveRows || `<tr><td colspan="7" class="py-2 text-slate-500">Valf kaydı yok.</td></tr>`}</tbody>
+            </table>
+          </div>
+
+          <div class="space-y-2">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-700">Test / Kalibrasyon Kayıtları (${group.tests.length})</h3>
+            <table class="w-full text-[10px] border-collapse">
+              <thead>
+                <tr class="border-b border-slate-400 text-left bg-slate-100">
+                  <th class="py-1.5 pr-1">Tag No</th>
+                  <th class="py-1.5 px-1">Yöntem</th>
+                  <th class="py-1.5 px-1">Tarih</th>
+                  <th class="py-1.5 px-1">Test 1</th>
+                  <th class="py-1.5 px-1">Test 2</th>
+                  <th class="py-1.5 px-1">Test 3</th>
+                  <th class="py-1.5 px-1">Average</th>
+                  <th class="py-1.5 px-1">Pull Force</th>
+                  <th class="py-1.5 px-1">Line P</th>
+                  <th class="py-1.5 px-1">Next Date</th>
+                  <th class="py-1.5 pl-1">Sonuç</th>
+                </tr>
+              </thead>
+              <tbody>${testRows || `<tr><td colspan="11" class="py-2 text-slate-500">Test kaydı yok.</td></tr>`}</tbody>
+            </table>
+          </div>
+        </div>`;
+    }
+
+    function populateReportSelector() {
+      const mode = document.getElementById("report-mode").value;
+      const sel = document.getElementById("report-target");
+      const lbl = document.getElementById("report-select-label");
+      const dlBtn = document.getElementById("btn-download-pdf");
+
+      if (mode === "customer") {
+        lbl.textContent = "Müşteri Seçin (Her Müşteri İçin Ayrı PDF)";
+        dlBtn.querySelector("span").textContent = "Müşteri PDF İndir";
+        const groups = getCustomerGroupsForReport();
+        sel.innerHTML = `<option value="ALL_CUSTOMERS">Tüm Müşteriler (Her Birine Ayrı PDF)</option>` +
+          groups.map(g => `<option value="${escapeHtml(g.key)}">${escapeHtml(g.customerName)} (${g.valves.length} valf, ${g.tests.length} test)</option>`).join("");
+        renderReportPreview();
+      } else if (mode === "test") {
+        lbl.textContent = "Test Kaydı Seçin";
+        dlBtn.querySelector("span").textContent = "PDF İndir";
+        sel.innerHTML = `<option value="">Seçiniz...</option>` + getVisibleTests()
+          .map(t => `<option value="${t.id}">${t.date} — ${escapeHtml(t.valveTag)} (${t.result})</option>`).join("");
+      } else {
+        lbl.textContent = "Valf Seçin";
+        dlBtn.querySelector("span").textContent = "PDF İndir";
+        sel.innerHTML = `<option value="">Seçiniz...</option>` + getVisibleValves()
+          .map(v => `<option value="${v.id}">${escapeHtml(v.tagNo)} — ${escapeHtml(v.location)}</option>`).join("");
+      }
+    }
+
+    function renderReportPreview() {
+      const id = document.getElementById("report-target").value;
+      const mode = document.getElementById("report-mode").value;
+      const box = document.getElementById("report-content");
+
+      if (mode === "customer") {
+        const groups = getCustomerGroupsForReport();
+        if (!groups.length) {
+          box.innerHTML = `<div class="text-center py-12 text-slate-500 text-sm">Raporlanacak müşteri kaydı bulunamadı.</div>`;
+          return;
+        }
+        if (id === "ALL_CUSTOMERS" || !id) {
+          box.innerHTML = groups.map((g, idx) => `${idx > 0 ? `<hr class="my-8 border-dashed border-slate-300" />` : ""}${buildCustomerReportHtml(g)}`).join("");
+        } else {
+          const found = groups.find(g => g.key === id);
+          box.innerHTML = found ? buildCustomerReportHtml(found) : `<div class="text-center py-12 text-slate-500 text-sm">Müşteri bulunamadı.</div>`;
+        }
+        return;
+      }
+
+      if (!id) return;
+      if (mode === "test") {
+        const t = tests.find(x => x.id === id);
+        if (!t) return;
+        const cName = getCustomerNameById(t.customerId) || cleanCompanyName(t.customerName) || "—";
+        box.innerHTML = `<div class="text-left space-y-4"><h2 class="text-lg font-extrabold border-b-2 border-slate-900 pb-2">EMNİYET VALFİ TEST RAPORU</h2><p class="text-xs"><b>Firma:</b> ${escapeHtml(cName)} | <b>Tag:</b> ${escapeHtml(t.valveTag)} | <b>Yöntem:</b> ${escapeHtml(t.environment || "—")} | <b>Tarih:</b> ${t.date}</p><p class="text-xs"><b>Test 1:</b> ${t.test1Pressure ?? "—"} bar | <b>Test 2:</b> ${t.test2Pressure ?? "—"} bar | <b>Test 3:</b> ${t.test3Pressure ?? "—"} bar | <b>Ort:</b> ${t.averageSetPressure ?? t.openingPressure} bar</p><p class="text-xs"><b>Pulling Force:</b> ${t.appliedForce != null ? `${t.appliedForce} N` : "—"} | <b>Hat:</b> ${t.linePressure ?? "—"} bar | <b>Sonraki Test:</b> ${escapeHtml(t.nextDateTest || "—")} | <b>Sonuç:</b> ${escapeHtml(t.overallResult || t.result)}</p></div>`;
+      } else {
+        const v = valves.find(x => x.id === id);
+        if (!v) return;
+        const cName = getCustomerNameById(v.customerId) || cleanCompanyName(v.customerName) || "—";
+        box.innerHTML = `<div class="text-left space-y-4"><h2 class="text-lg font-extrabold border-b-2 border-slate-900 pb-2">VALF GEÇMİŞ RAPORU: ${escapeHtml(v.tagNo)}</h2><p class="text-xs"><b>Firma:</b> ${escapeHtml(cName)} | <b>Seri No:</b> ${escapeHtml(v.serialNo)} | <b>Set Basıncı:</b> ${v.setPressure} bar</p></div>`;
+      }
+    }
+
+    document.getElementById("report-mode").addEventListener("change", populateReportSelector);
+    document.getElementById("report-target").addEventListener("change", renderReportPreview);
+
+    function getBytesForPdfName(fname) {
+      if (importedPdfBytesMap.has(fname)) return importedPdfBytesMap.get(fname);
+      const matchRec = tests.find(t => t.sourcePdfName === fname && t.sourcePdfBase64)
+        || valves.find(v => v.sourcePdfName === fname && v.sourcePdfBase64);
+      if (matchRec?.sourcePdfBase64) {
+        const bytes = base64ToUint8Array(matchRec.sourcePdfBase64);
+        importedPdfBytesMap.set(fname, bytes);
+        return bytes;
+      }
+      return null;
+    }
+
+    async function embedOriginalPdfsIntoBytes(generatedArrayBuffer, pdfFileNames) {
+      if (!window.PDFLib || !pdfFileNames || !pdfFileNames.length) {
+        return new Uint8Array(generatedArrayBuffer);
+      }
+      try {
+        const pdfDoc = await window.PDFLib.PDFDocument.load(generatedArrayBuffer);
+        for (const fname of pdfFileNames) {
+          const rawBytes = getBytesForPdfName(fname);
+          if (rawBytes) {
+            await pdfDoc.attach(rawBytes, fname, {
+              mimeType: "application/pdf",
+              description: `Orijinal test raporu: ${fname}`,
+              creationDate: new Date(),
+              modificationDate: new Date()
+            });
+          }
+        }
+        return await pdfDoc.save();
+      } catch (err) {
+        console.warn("Orijinal PDF gömme sırasında uyarı:", err);
+        return new Uint8Array(generatedArrayBuffer);
+      }
+    }
+
+    function triggerDownloadUint8Array(uint8Arr, fileName) {
+      const blob = new Blob([uint8Arr], { type: "application/pdf" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+    }
+
+    async function exportSinglePdfFromHtml(htmlString, fileName, attachFileNames = []) {
+      if (!window.html2pdf) {
+        showToast("PDF kütüphanesi yüklenemedi.", "error");
+        return;
+      }
+      const tempWrapper = document.createElement("div");
+      tempWrapper.style.background = "#ffffff";
+      tempWrapper.style.color = "#0f172a";
+      tempWrapper.style.padding = "10mm";
+      tempWrapper.style.width = "190mm";
+      tempWrapper.innerHTML = htmlString;
+      document.body.appendChild(tempWrapper);
+
+      try {
+        const worker = window.html2pdf().set({
+          margin: 6,
+          filename: fileName,
+          image: { type: "jpeg", quality: 0.98 },
+          html2canvas: { scale: 2, useCORS: true },
+          jsPDF: { unit: "mm", format: "a4", orientation: "portrait" }
+        }).from(tempWrapper).toPdf();
+
+        const pdfInstance = await worker.get("pdf");
+        const rawOut = pdfInstance.output("arraybuffer");
+        const finalBytes = await embedOriginalPdfsIntoBytes(rawOut, attachFileNames);
+        triggerDownloadUint8Array(finalBytes, fileName);
+      } finally {
+        tempWrapper.remove();
+      }
+    }
+
+    document.getElementById("btn-download-pdf").addEventListener("click", async () => {
+      const mode = document.getElementById("report-mode").value;
+      const targetId = document.getElementById("report-target").value;
+
+      if (mode === "customer") {
+        const groups = getCustomerGroupsForReport();
+        if (!groups.length) {
+          showToast("İndirilecek müşteri kaydı bulunamadı.", "error");
+          return;
+        }
+        const targets = (targetId === "ALL_CUSTOMERS" || !targetId)
+          ? groups
+          : groups.filter(g => g.key === targetId);
+
+        if (!targets.length) {
+          showToast("Seçilen müşteri bulunamadı.", "error");
+          return;
+        }
+
+        showToast(`${targets.length} müşteri için ayrı PDF ve orijinal PDF ekleri hazırlanıyor...`, "info");
+        for (const grp of targets) {
+          const safeName = sanitizeFileNamePart(grp.customerName);
+          await exportSinglePdfFromHtml(
+            buildCustomerReportHtml(grp),
+            `${safeName}_ValfRaporu_${todayISO()}.pdf`,
+            Array.from(grp.sourcePdfNames || [])
+          );
+        }
+        showToast(`${targets.length} ayrı PDF dosyası indirildi.`);
+        return;
+      }
+
+      if (window.html2pdf) {
+        await window.html2pdf().from(document.getElementById("print-area")).save(`ValfTakip_${todayISO()}.pdf`);
+      }
+    });
+
+    document.getElementById("btn-print-report").addEventListener("click", () => window.print());
+
+    // Yardımcı Fonksiyonlar
+    function parseNum(val) {
+      if (val == null) return null;
+      const cleaned = String(val).replace(",", ".").trim();
+      const num = parseFloat(cleaned);
+      return isNaN(num) ? null : num;
+    }
+
+    function normalizeDateStr(raw) {
+      if (!raw) return "";
+      const s = String(raw).trim();
+      const dmy = s.match(/^(\d{1,2})[-./](\d{1,2})[-./](\d{4})$/);
+      if (dmy) {
+        return `${dmy[3]}-${dmy[2].padStart(2, "0")}-${dmy[1].padStart(2, "0")}`;
+      }
+      const ymd = s.match(/^(\d{4})[-./](\d{1,2})[-./](\d{1,2})$/);
+      if (ymd) {
+        return `${ymd[1]}-${ymd[2].padStart(2, "0")}-${ymd[3].padStart(2, "0")}`;
+      }
+      return s.slice(0, 10);
+    }
+
+    function normalizeResultStr(raw) {
+      if (!raw) return "Geçti";
+      const s = String(raw).toLowerCase();
+      if (s.includes("kald") || s.includes("fail") || s.includes("not ok") || s.includes("uygun de")) {
+        return "Kaldı";
+      }
+      return "Geçti";
+    }
+
+    function detectTestEnvironment(text, parsedData = {}) {
+      const lower = String(text || "").toLowerCase();
+      const workshopKeywords = [
+        "test bench", "test stand", "sabit test", "bench test",
+        "workshop", "atölye", "atolye", "lapping", "revizyon"
+      ];
+      if (workshopKeywords.some(k => lower.includes(k))) {
+        return "Atölye (Sabit Test Cihazı)";
+      }
+
+      const onlineKeywords = [
+        "preventest", "preven test", "pulling force", "line pressure",
+        "load cell", "evt", "online"
+      ];
+      if (
+        onlineKeywords.some(k => lower.includes(k)) ||
+        parsedData.appliedForce != null ||
+        parsedData.linePressure != null
+      ) {
+        return "Online Test";
+      }
+
+      return "Online Test";
+    }
+
+    function cleanShortField(val, maxLen) {
+      if (!val) return "";
+      return String(val).replace(/\s+/g, " ").trim().slice(0, maxLen);
+    }
+
+    function cleanCompanyName(raw) {
+      if (!raw) return "";
+      let s = String(raw).replace(/\s+/g, " ").trim();
+      s = s.split(/\b(?:Found\s+set\s+pressure|Average\s+set\s+pressure|Load\s+cell|Overall\s+result|Line\s+pressure|Expected\s+set\s+pressure|Location|Test\s+date|Next\s+Date|Job\s+No)\b/i)[0].trim();
+      const legalMatch = s.match(/^(.*?\b(?:A\.?Ş\.?|LTD\.?\s*ŞTİ\.?|A\.?S\.?))/i);
+      if (legalMatch) {
+        s = legalMatch[1].trim();
+      }
+      return s.slice(0, 70);
+    }
+
+    async function getOrCreateCustomerByName(companyName) {
+      const clean = cleanCompanyName(companyName);
+      if (!clean) return { customerId: null, customerName: "" };
+
+      const lower = clean.toLowerCase();
+      const existing = customers.find(c => {
+        const cLower = cleanCompanyName(c.name || "").toLowerCase();
+        return cLower === lower || cLower.includes(lower) || lower.includes(cLower);
+      });
+      if (existing) {
+        const canonicalName = cleanCompanyName(existing.name) || clean;
+        return { customerId: existing.id, customerName: canonicalName };
+      }
+
+      const ref = await addDoc(customersCol, {
+        name: clean,
+        contact: "",
+        createdAt: serverTimestamp()
+      });
+      return { customerId: ref.id, customerName: clean };
+    }
+
+    function extractValidTagOrSerial(rawText, fileName) {
+      const forbidden = new Set(["COMPANY", "NAME", "LOCATION", "TEST", "DATE", "NEXT", "JOB", "NO", "TYPE", "MAKE", "SIZE", "VALVE", "DATA", "PARAMETERS", "RESULTS", "LINE", "PRESSURE", "FLUID", "UNIT", "LOAD", "CELL", "FOUND", "AVERAGE", "OVERALL", "RESULT", "PASSED", "FAILED"]);
+      const tagMatches = Array.from(rawText.matchAll(/Tag\s*no\.?\s*[:\-|]*\s*([A-Z0-9_-]{4,24})(?=\s|$|\|)/gi));
+      for (const m of tagMatches) {
+        const candidate = m[1].trim().toUpperCase();
+        if (!forbidden.has(candidate) && /\d/.test(candidate)) {
+          return candidate;
+        }
+      }
+      const serialMatches = Array.from(rawText.matchAll(/(?:Serial|Seri)\s*no\.?\s*[:\-|]*\s*([A-Z0-9_-]{4,24})(?=\s|$|\|)/gi));
+      for (const m of serialMatches) {
+        const candidate = m[1].trim().toUpperCase();
+        if (!forbidden.has(candidate) && /\d/.test(candidate)) {
+          return candidate;
+        }
+      }
+      const fileCode = fileName.replace(/\.pdf$/i, "").match(/([A-Z0-9]{6,22})/i);
+      return fileCode ? fileCode[1].toUpperCase() : cleanShortField(fileName.replace(/\.pdf$/i, ""), 24);
+    }
+
+    function parseSerkonReportText(text, fileName) {
+      const normalizedText = text.replace(/\s+/g, " ").trim();
+
+      const tagNo = extractValidTagOrSerial(normalizedText, fileName);
+      const serialNo = extractValidTagOrSerial(normalizedText, fileName);
+
+      const makeMatch = normalizedText.match(/\bMake\b\s*[:\-|]*\s*([A-Za-z0-9\s\-./&]{2,26}?)(?=\s+(?:Size|Type|Company|Location|Test|Expected|Line|Process|Unit|Load|Overall|\||$))/i);
+      const typeMatch = normalizedText.match(/\bType\b\s*[:\-|]*\s*([A-Z0-9\s\-./]{2,20}?)(?=\s+(?:Make|Size|Company|Location|Test|Expected|Line|Process|Unit|Load|Overall|\||$))/i);
+      const sizeMatch = normalizedText.match(/\bSize\b\s*[:\-|]*\s*([A-Z0-9\s\-./]{1,12}?)(?=\s+(?:Make|Type|Company|Location|Test|Expected|Line|Process|Unit|Load|Overall|\||$))/i);
+
+      const companyMatch = normalizedText.match(/Company\s*name\s*[:\-|]*\s*([A-Za-zÇĞİÖŞÜçğıöşü0-9\s.,&/-]{3,75}?)(?=\s+(?:Location|Test\s*date|Next\s*Date|Job\s*No|Valve\s*data|Test\s*parameters|Expected\s*set\s*pressure|Found\s*set\s*pressure|Average\s*set\s*pressure|Line\s*pressure|Load\s*cell|Overall\s*result|\||$))/i);
+      const unitLocMatch = normalizedText.match(/Unit\s*location\s*[:\-|]*\s*([A-Za-zÇĞİÖŞÜçğıöşü0-9\s.,&/-]{2,45}?)(?=\s+(?:Test\s*1|Test\s*2|Test\s*3|Average|Overall|Tolerance|Load\s*cell|Found\s*set\s*pressure|\||$))/i);
+      const locMatch = normalizedText.match(/(?:^|\s)Location\s*[:\-|]*\s*([A-Za-zÇĞİÖŞÜçğıöşü0-9\s.,&/-]{2,40}?)(?=\s+(?:Test\s*date|Next\s*Date|Job\s*No|Company|Valve\s*data|Expected\s*set\s*pressure|Found\s*set\s*pressure|\||$))/i);
+
+      const testDateMatch = normalizedText.match(/Test\s*date\s*[:\-|]*\s*(\d{1,2}[-./]\d{1,2}[-./]\d{4}|\d{4}[-./]\d{1,2}[-./]\d{1,2})/i);
+      const nextDateMatch = normalizedText.match(/Next\s*Date\s*Test\s*[:\-|]*\s*(\d{1,2}[-./]\d{1,2}[-./]\d{4}|\d{4}[-./]\d{1,2}[-./]\d{1,2})/i);
+
+      const expSetMatch = normalizedText.match(/Expected\s*set\s*pressure\s*[:\-|]*\s*([0-9]+(?:[.,][0-9]+)?)/i);
+      const linePMatch = normalizedText.match(/Line\s*pressure\s*[:\-|]*\s*([0-9]+(?:[.,][0-9]+)?)/i);
+      const test1Match = normalizedText.match(/Test\s*1(?:\s*Found\s*set\s*pressure)?\s*[:\-|]*\s*([0-9]+(?:[.,][0-9]+)?)/i);
+      const test2Match = normalizedText.match(/Test\s*2(?:\s*Found\s*set\s*pressure)?\s*[:\-|]*\s*([0-9]+(?:[.,][0-9]+)?)/i);
+      const test3Match = normalizedText.match(/Test\s*3(?:\s*Found\s*set\s*pressure)?\s*[:\-|]*\s*([0-9]+(?:[.,][0-9]+)?)/i);
+      const avgSetMatch = normalizedText.match(/Average\s*set\s*pressure\s*[:\-|]*\s*([0-9]+(?:[.,][0-9]+)?)/i);
+      const pullForceMatches = Array.from(normalizedText.matchAll(/Pulling\s*force\s*[:\-|]*\s*([0-9]+(?:[.,][0-9]+)?)\s*N?/gi));
+      const overallMatch = normalizedText.match(/Overall\s*result\s*[:\-|]*\s*(Passed|Failed|Geçti|Kaldı)/i);
+
+      const brandModel = cleanShortField([makeMatch?.[1], typeMatch?.[1]].map(x => cleanShortField(x, 22)).filter(Boolean).join(" / "), 42);
+      const connectionSize = cleanShortField(sizeMatch?.[1] || "", 12);
+      const companyName = cleanCompanyName(companyMatch?.[1] || "");
+      const location = cleanShortField(unitLocMatch?.[1] || locMatch?.[1] || "PDF Aktarım", 40);
+      const testDate = testDateMatch ? normalizeDateStr(testDateMatch[1]) : todayISO();
+      const nextDateTest = nextDateMatch ? normalizeDateStr(nextDateMatch[1]) : "";
+      const setPressure = parseNum(expSetMatch?.[1]) ?? 0;
+      const linePressure = parseNum(linePMatch?.[1]);
+      const test1Pressure = parseNum(test1Match?.[1]);
+      const test2Pressure = parseNum(test2Match?.[1]);
+      const test3Pressure = parseNum(test3Match?.[1]);
+
+      const pullForces = pullForceMatches.map(m => parseNum(m[1])).filter(n => n != null);
+      const appliedForce = pullForces.length
+        ? Number((pullForces.reduce((a, b) => a + b, 0) / pullForces.length).toFixed(2))
+        : null;
+
+      let averageSetPressure = parseNum(avgSetMatch?.[1]);
+      if (averageSetPressure == null) {
+        const validTests = [test1Pressure, test2Pressure, test3Pressure].filter(n => n != null);
+        if (validTests.length) {
+          averageSetPressure = Number((validTests.reduce((a, b) => a + b, 0) / validTests.length).toFixed(3));
+        }
+      }
+
+      const openingPressure = averageSetPressure ?? test1Pressure ?? test2Pressure ?? test3Pressure ?? setPressure;
+      const result = overallMatch ? normalizeResultStr(overallMatch[1]) : "Geçti";
+      const environment = detectTestEnvironment(normalizedText, { appliedForce, linePressure });
+
+      return {
+        tagNo,
+        serialNo,
+        brandModel,
+        connectionSize,
+        companyName,
+        location,
+        testDate,
+        nextDateTest,
+        setPressure,
+        linePressure,
+        test1Pressure,
+        test2Pressure,
+        test3Pressure,
+        appliedForce,
+        averageSetPressure,
+        openingPressure,
+        result,
+        environment
+      };
+    }
+
+    // Bulk Import
+    document.getElementById("btn-import-modal").addEventListener("click", () => {
+      document.getElementById("import-status").classList.add("hidden");
+      window.openModal("modal-import");
+    });
+
+    document.getElementById("btn-clear-all-data")?.addEventListener("click", () => {
+      if (!isAdmin()) return showToast("Sadece yönetici tüm kayıtları silebilir.", "error");
+      openConfirm("Tüm valf ve test kayıtları kalıcı olarak silinecek. Onaylıyor musunuz?", async () => {
+        for (const t of tests) {
+          await deleteDoc(doc(db, "tests", t.id));
+        }
+        for (const v of valves) {
+          await deleteDoc(doc(db, "valves", v.id));
+        }
+        showToast("Tüm valf ve test kayıtları temizlendi.");
+      });
+    });
+
+    document.getElementById("btn-import-pdf").addEventListener("click", async () => {
+      const statusBox = document.getElementById("import-status");
+      statusBox.classList.remove("hidden");
+
+      if (!currentUser) {
+        statusBox.className = "rounded-xl p-3 text-xs font-semibold bg-red-950/80 text-red-200 border border-red-500/40";
+        statusBox.textContent = "Önce giriş yapmalısınız.";
+        return;
+      }
+
+      const fileInput = document.getElementById("import-pdf-files");
+      const files = Array.from(fileInput.files || []);
+      if (!files.length) {
+        statusBox.className = "rounded-xl p-3 text-xs font-semibold bg-amber-950/80 text-amber-200 border border-amber-500/40";
+        statusBox.textContent = "Lütfen önce en az bir PDF dosyası seçin.";
+        return;
+      }
+
+      if (!window.pdfjsLib) {
+        statusBox.className = "rounded-xl p-3 text-xs font-semibold bg-red-950/80 text-red-200 border border-red-500/40";
+        statusBox.textContent = "PDF.js kütüphanesi yüklenemedi. Sayfayı yenileyip tekrar deneyin.";
+        return;
+      }
+
+      statusBox.className = "rounded-xl p-3 text-xs font-semibold bg-sky-950/80 text-sky-200 border border-sky-500/40";
+      statusBox.textContent = `${files.length} PDF dosyası okunuyor...`;
+
+      let importedCount = 0;
+      let skippedCount = 0;
+
+      for (const file of files) {
+        try {
+          const buffer = await file.arrayBuffer();
+          const uint8Bytes = new Uint8Array(buffer);
+          importedPdfBytesMap.set(file.name, uint8Bytes);
+          const base64Pdf = uint8Bytes.byteLength <= MAX_FIRESTORE_PDF_RAW_BYTES ? arrayBufferToBase64(uint8Bytes) : null;
+
+          const pdf = await window.pdfjsLib.getDocument({ data: buffer.slice(0) }).promise;
+          let fullText = "";
+
+          for (let p = 1; p <= pdf.numPages; p++) {
+            const page = await pdf.getPage(p);
+            const textContent = await page.getTextContent();
+            fullText += textContent.items.map(item => item.str).join(" ") + "\n";
+          }
+
+          const parsed = parseSerkonReportText(fullText, file.name);
+          const customerInfo = await getOrCreateCustomerByName(parsed.companyName);
+
+          const existingValve = valves.find(v =>
+            (v.tagNo && v.tagNo.toLowerCase() === parsed.tagNo.toLowerCase()) ||
+            (v.serialNo && v.serialNo.toLowerCase() === parsed.serialNo.toLowerCase())
+          );
+
+          const nextValveStatus = parsed.result === "Geçti" ? "Uygun" : "Bakım Gerekli";
+          let valveId = existingValve ? existingValve.id : null;
+
+          if (!existingValve) {
+            const vRef = await addDoc(valvesCol, {
+              customerId: customerInfo.customerId,
+              customerName: customerInfo.customerName,
+              tagNo: parsed.tagNo,
+              serialNo: parsed.serialNo,
+              brandModel: parsed.brandModel,
+              location: parsed.location,
+              setPressure: parsed.setPressure,
+              seatDiameter: null,
+              connectionSize: parsed.connectionSize,
+              status: nextValveStatus,
+              priority: "Normal",
+              lastTestDate: parsed.testDate,
+              nextTestDate: parsed.nextDateTest,
+              sourcePdfName: file.name,
+              sourcePdfBase64: base64Pdf,
+              notes: `PDF dosyasından aktarıldı: ${file.name} (${parsed.environment})`,
+              createdAt: serverTimestamp(),
+              updatedAt: serverTimestamp()
+            });
+            valveId = vRef.id;
+          } else {
+            await updateDoc(doc(db, "valves", valveId), {
+              customerId: customerInfo.customerId || existingValve.customerId || null,
+              customerName: customerInfo.customerName || getCustomerNameById(existingValve.customerId) || "",
+              brandModel: parsed.brandModel || existingValve.brandModel || "",
+              connectionSize: parsed.connectionSize || existingValve.connectionSize || "",
+              location: parsed.location || existingValve.location || "",
+              setPressure: parsed.setPressure || existingValve.setPressure || 0,
+              lastTestDate: parsed.testDate,
+              nextTestDate: parsed.nextDateTest || existingValve.nextTestDate || "",
+              sourcePdfName: file.name,
+              sourcePdfBase64: base64Pdf || existingValve.sourcePdfBase64 || null,
+              status: nextValveStatus,
+              updatedAt: serverTimestamp()
+            });
+          }
+
+          if (isDuplicateTestRecord(valveId, parsed.testDate, parsed.openingPressure)) {
+            skippedCount++;
+            continue;
+          }
+
+          await addDoc(testsCol, {
+            customerId: customerInfo.customerId || existingValve?.customerId || null,
+            customerName: customerInfo.customerName || getCustomerNameById(existingValve?.customerId) || "",
+            valveId,
+            valveTag: parsed.tagNo,
+            valveLocation: parsed.location || existingValve?.location || "PDF Aktarım",
+            valveSetPressure: parsed.setPressure || existingValve?.setPressure || 0,
+            environment: parsed.environment,
+            date: parsed.testDate,
+            technician: getCurrentTechName(),
+            technicianUid: currentUser.uid,
+            linePressure: parsed.linePressure,
+            appliedForce: parsed.appliedForce,
+            openingPressure: parsed.openingPressure,
+            closingPressure: null,
+            test1Pressure: parsed.test1Pressure,
+            test2Pressure: parsed.test2Pressure,
+            test3Pressure: parsed.test3Pressure,
+            averageSetPressure: parsed.averageSetPressure,
+            nextDateTest: parsed.nextDateTest,
+            overallResult: parsed.result,
+            sourcePdfName: file.name,
+            sourcePdfBase64: base64Pdf,
+            deviationPct: parsed.setPressure && parsed.openingPressure != null
+              ? ((parsed.openingPressure - parsed.setPressure) / parsed.setPressure) * 100
+              : null,
+            seatOperation: "Sızdırmazlık Uygun",
+            result: parsed.result,
+            notes: `Kaynak PDF: ${file.name} (${parsed.environment})`,
+            createdAt: serverTimestamp()
+          });
+
+          importedCount++;
+        } catch (err) {
+          console.error("PDF okuma hatası:", file.name, err);
+        }
+      }
+
+      statusBox.className = "rounded-xl p-3 text-xs font-semibold bg-emerald-950/80 text-emerald-200 border border-emerald-500/40";
+      statusBox.textContent = `${importedCount} yeni kayıt aktarıldı${skippedCount ? `, ${skippedCount} mükerrer kayıt atlandı` : ""} (Toplam ${files.length} PDF).`;
+      showToast(`${importedCount} PDF kaydı aktarıldı.`);
+    });
+  </script>
+
+  <!-- Modülden bağımsız garantili Modal Açma/Kapatma Bağlantısı -->
+  <script>
+    (function () {
+      function bindModals() {
+        const authBtn = document.getElementById("btn-auth-action");
+        if (authBtn) {
+          authBtn.addEventListener("click", function () {
+            if (!authBtn.textContent.includes("(Çıkış)") && typeof window.openModal === "function") {
+              window.openModal("modal-auth");
+            }
+          });
+        }
+
+        document.querySelectorAll(".close-modal").forEach((closeBtn) => {
+          closeBtn.addEventListener("click", function () {
+            const target = closeBtn.getAttribute("data-close");
+            if (target && typeof window.closeModal === "function") {
+              window.closeModal(target);
+            } else if (target) {
+              const el = document.getElementById(target);
+              if (el) { el.classList.add("hidden"); el.classList.remove("flex"); }
+            }
+          });
+        });
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", bindModals);
+      } else {
+        bindModals();
+      }
+    })();
+  </script>
+</body>
+</html>
